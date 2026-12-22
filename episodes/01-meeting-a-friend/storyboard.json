@@ -1,0 +1,85 @@
+{
+  "title": "The News", "lesson": "Meeting a friend, asking for news, saying goodbye", "language": "en-us", "end": 5.2,
+  "scenes": [
+    { "id": "morning", "set": "street", "light": "morning", "from": 0, "to": "L5-1.9" },
+    { "id": "table", "set": "cafe", "light": "day", "from": "L5-1.9", "to": "L12-2.6" },
+    { "id": "evening", "set": "street", "light": "evening", "from": "L12-2.6", "to": "end" }
+  ],
+  "lines": [
+    { "who": "john", "say": "Peter? Is that you?", "gap": 6.6 },
+    { "who": "peter", "say": "John! Long time no see!", "key": "Long time no see", "gap": 0.35 },
+    { "who": "john", "say": "How have you been?", "key": "How have you been?", "gap": 0.35 },
+    { "who": "peter", "say": "Busy! Do you have time for a coffee?", "key": "Do you have time for", "gap": 0.35 },
+    { "who": "john", "say": "Always.", "gap": 0.35 },
+    { "who": "john", "say": "So, what's new?", "key": "what's new?", "gap": 4.0 },
+    { "who": "peter", "say": "Actually, I have something to tell you.", "key": "I have something to tell you", "gap": 1.3, "speed": 0.88 },
+    { "who": "john", "say": "What's wrong?", "key": "What's wrong?", "gap": 0.9, "speed": 0.9 },
+    { "who": "peter", "say": "I'm moving to Canada. Tomorrow.", "key": "I'm moving to", "gap": 1.9, "speed": 0.85 },
+    { "who": "john", "say": "Tomorrow?", "gap": 2.0, "speed": 0.85 },
+    { "who": "john", "say": "Well then. Today, the coffee is on me.", "key": "the coffee is on me", "gap": 2.9, "speed": 0.9 },
+    { "who": "peter", "say": "I'm going to miss you, John.", "key": "I'm going to miss you", "gap": 0.7, "speed": 0.9 },
+    { "who": "john", "say": "Take care, Peter.", "key": "Take care", "gap": 4.4, "speed": 0.92 },
+    { "who": "peter", "say": "See you soon!", "key": "See you soon!", "gap": 1.5 }
+  ],
+  "place": [
+    { "who": "john", "at": 0, "x": -2150, "face": 1 }, { "who": "peter", "at": 0, "x": 2350, "face": -1 },
+    { "who": "john", "at": "L5-1.9", "x": -455, "face": 1, "seat": 1 }, { "who": "peter", "at": "L5-1.9", "x": 455, "face": -1, "seat": 1 },
+    { "who": "john", "at": "L12-2.6", "x": -300, "face": 1 }, { "who": "peter", "at": "L12-2.6", "x": 340, "face": -1 },
+    { "who": "peter", "at": "L12e+0.7", "x": 420, "face": 1 }
+  ],
+  "walk": [
+    { "who": "john", "from": 0, "to": 3.5, "x": -390 }, { "who": "peter", "from": 0.4, "to": 5.7, "x": 390 },
+    { "who": "peter", "from": "L12e+0.7", "to": "end+2", "x": 3300 }
+  ],
+  "act": [
+    { "who": "john", "do": "wave", "from": "L0-0.1", "to": "L0e+0.5" }, { "who": "peter", "do": "both", "from": "L1-0.1", "to": "L1e+0.3" },
+    { "who": "john", "do": "offer", "from": "L2-0.1", "to": "L2e+0.2" }, { "who": "peter", "do": "chest", "from": "L3-0.1", "to": "L3+0.8" }, { "who": "peter", "do": "offer", "from": "L3+0.9", "to": "L3e+0.2" }, { "who": "john", "do": "thumbsup", "from": "L4-0.1", "to": "L4e+0.9" },
+    { "who": "john", "do": "table", "from": "L5-2.4", "to": "L12-2.7", "snap": 1 }, { "who": "peter", "do": "table", "from": "L5-2.4", "to": "L12-2.7", "snap": 1 },
+    { "who": "john", "do": "offer", "from": "L5", "to": "L5e+0.2" }, { "who": "john", "do": "chest", "from": "L10+0.9", "to": "L10e+0.3" }, { "who": "peter", "do": "chest", "from": "L11", "to": "L11e+0.4" },
+    { "who": "john", "do": "wave", "from": "L12", "to": "L13e+0.4" }, { "who": "peter", "do": "farewell", "from": "L13-0.5", "to": "L13e+1.4" }
+  ],
+  "feel": [
+    { "who": "john", "at": 0, "ex": "smile", "s": 0.7, "gaze": [-0.4, 0] }, { "who": "peter", "at": 0, "ex": "smile", "s": 0.2, "gaze": [-0.2, 0.35], "pitch": 0.13 },
+    { "who": "john", "at": 3.6, "ex": "surprise", "s": 0.1, "gaze": [-0.65, 0], "brow": 0.5 }, { "who": "john", "at": "L0+0.6", "ex": "smile", "s": 1.1 },
+    { "who": "peter", "at": "L0+0.5", "ex": "surprise", "pitch": 0, "gaze": [-0.5, 0], "s": 0.4 }, { "who": "peter", "at": "L1+0.5", "ex": "joy", "s": 1.2, "blush": 0.6 }, { "who": "peter", "at": "L1e+0.2", "ex": "smile", "s": 1.1, "blush": 0.2 },
+    { "who": "john", "at": "L4-0.1", "ex": "joy", "s": 1.2, "roll": 0.06 },
+    { "who": "john", "at": "L5-2.2", "ex": "smile", "s": 1, "gaze": [-0.45, 0], "roll": 0 }, { "who": "peter", "at": "L5-2.2", "ex": "smile", "s": 0.5, "gaze": [-0.3, 0.1] },
+    { "who": "peter", "at": "L5e+0.35", "ex": "worry", "s": -0.2, "gaze": [-0.2, 0.75], "pitch": 0.16 }, { "who": "peter", "at": "L6+1.2", "gaze": [-0.5, 0], "pitch": 0.03 },
+    { "who": "john", "at": "L6e+0.1", "ex": "worry", "s": -0.1, "gaze": [-0.55, 0], "roll": -0.03 },
+    { "who": "peter", "at": "L7e+0.3", "gaze": [0.3, 0.6], "pitch": 0.12, "yaw": 0.1 }, { "who": "peter", "at": "L8-0.25", "gaze": [-0.55, 0], "pitch": 0, "yaw": 0 },
+    { "who": "john", "at": "L8e-0.4", "ex": "surprise", "s": -0.3, "brow": 0.2 }, { "who": "john", "at": "L9-0.2", "ex": "worry", "s": -0.5, "brow": 0 }, { "who": "john", "at": "L9e+0.5", "gaze": [-0.1, 0.8], "pitch": 0.15 },
+    { "who": "peter", "at": "L9e+0.6", "gaze": [-0.2, 0.7], "pitch": 0.12 },
+    { "who": "john", "at": "L10-0.35", "ex": "smile", "s": 0.6, "gaze": [-0.55, 0], "pitch": 0 }, { "who": "john", "at": "L10+1.4", "ex": "joy", "s": 1.1 }, { "who": "john", "at": "L10e+0.3", "ex": "smile", "s": 0.9 },
+    { "who": "peter", "at": "L10+1.3", "ex": "smile", "s": 0.8, "gaze": [-0.5, 0], "pitch": 0 }, { "who": "peter", "at": "L11+0.2", "ex": "worry", "s": 0.7 }, { "who": "peter", "at": "L11e", "ex": "smile", "s": 1 },
+    { "who": "john", "at": "L12-2.6", "ex": "smile", "s": 0.8, "gaze": [-0.5, 0] }, { "who": "peter", "at": "L12-2.6", "ex": "smile", "s": 0.9, "gaze": [-0.5, 0] },
+    { "who": "peter", "at": "L13-0.4", "ex": "joy", "s": 1.1, "yaw": 0.2 }, { "who": "peter", "at": "L13e+1", "ex": "smile", "yaw": 0 },
+    { "who": "john", "at": "L13e+0.6", "ex": "worry", "s": 0.5, "gaze": [-0.55, 0], "roll": -0.04 }
+  ],
+  "shots": [
+    { "at": 0, "note": "Wide. Establish the street, camera sinks towards the friends", "cam": [0, -1230, 0.36], "to": [0, -900, 0.42], "focus": 0 },
+    { "at": 3.15, "note": "Medium on John. He stops: something caught his eye", "cam": [-450, -1340, 0.95], "to": [-370, -1370, 1.02], "focus": 5 },
+    { "at": 4.4, "note": "What he sees: Peter, still walking, lost in thought", "cam": [690, -1330, 0.98], "to": [560, -1330, 1.02], "focus": 5 },
+    { "at": 5.75, "note": "Eyes only. Recognition", "cam": [-338, -1500, 2.9], "to": [-338, -1500, 3.15], "focus": 12 },
+    { "at": "L0-0.1", "note": "John calls out", "cam": [-330, -1330, 1.05], "to": [-330, -1340, 1.1], "focus": 5 },
+    { "at": "L1-0.25", "note": "Peter lights up", "cam": [330, -1400, 1.18], "to": [330, -1410, 1.25], "focus": 6 },
+    { "at": "L2-0.15", "note": "Two shot. They share the frame for the first time", "cam": [0, -1180, 0.74], "to": [0, -1180, 0.78], "focus": 3 },
+    { "at": "L3-0.1", "note": "Over John's shoulder", "cam": [300, -1390, 1.05], "to": [315, -1390, 1.09], "focus": 6, "over": "john" },
+    { "at": "L4-0.15", "note": "John, close", "cam": [-330, -1420, 1.3], "to": [-330, -1425, 1.36], "focus": 7 },
+    { "at": "L5-1.9", "note": "Insert: two coffees, steam. New place, calm", "cam": [60, -790, 1.75], "to": [0, -830, 1.62], "focus": 9 },
+    { "at": "L5-0.25", "note": "Wide of the table", "cam": [0, -1150, 0.72], "to": [0, -1150, 0.75], "focus": 3 },
+    { "at": "L5e+0.25", "note": "Peter looks down. The mood turns. Slow push in begins", "cam": [385, -1090, 1.2], "to": [375, -1130, 1.42], "focus": 7 },
+    { "at": "L6e+0.35", "note": "John stops smiling", "cam": [-385, -1120, 1.4], "to": [-380, -1130, 1.5], "focus": 7 },
+    { "at": "L7e+0.3", "note": "Peter, tighter. He looks away, then says it", "cam": [375, -1135, 1.5], "to": [370, -1165, 1.95], "focus": 9 },
+    { "at": "L8e+0.35", "note": "John's eyes. Silence", "cam": [-394, -1158, 2.6], "to": [-394, -1158, 2.95], "focus": 12 },
+    { "at": "L9-0.1", "note": "John repeats the word", "cam": [-385, -1140, 1.55], "to": [-385, -1140, 1.6], "focus": 8 },
+    { "at": "L9e+0.6", "note": "Far away and still. The table between them", "cam": [0, -1230, 0.54], "to": [0, -1230, 0.52], "focus": 1 },
+    { "at": "L10-0.45", "note": "John decides to smile. Release", "cam": [-385, -1110, 1.25], "to": [-385, -1115, 1.3], "focus": 7 },
+    { "at": "L11-0.2", "note": "Over John's shoulder, warm", "cam": [365, -1090, 1.22], "to": [365, -1100, 1.3], "focus": 7, "over": "john" },
+    { "at": "L12-2.6", "note": "Evening. Wide, long light", "cam": [0, -1080, 0.38], "to": [0, -900, 0.42], "focus": 0 },
+    { "at": "L12-0.15", "note": "John, medium", "cam": [-260, -1330, 1.05], "to": [-260, -1335, 1.1], "focus": 5 },
+    { "at": "L12e+0.55", "note": "Peter leaves and waves over his shoulder", "cam": [420, -1130, 0.62], "to": [900, -1130, 0.62], "focus": 2 },
+    { "at": "L13e+0.55", "note": "John watches him go", "cam": [-250, -1420, 1.35], "to": [-250, -1420, 1.45], "focus": 7 },
+    { "at": "L13e+2.6", "note": "Pull back. One of them left on the street. Fade", "cam": [150, -900, 0.42], "to": [250, -1200, 0.33], "focus": 0 }
+  ],
+  "music": [ { "at": 0, "play": 1 }, { "at": "L5e+0.2", "play": 0, "tension": 1 }, { "at": "L10-0.4", "play": 1, "tension": 0 } ]
+}

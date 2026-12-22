@@ -1,0 +1,5 @@
+sound.wav
+node_modules/
+*.onnx
+voices.bin
+voices-*.bin

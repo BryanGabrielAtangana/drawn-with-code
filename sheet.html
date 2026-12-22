@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>Cast sheet</title><style>body{margin:0;background:#e9e4da}canvas{display:block}</style><canvas id="c"></canvas>
+<script src="studio/draw.js"></script><script src="studio/head.js"></script><script src="studio/body.js"></script><script src="cast/john.js"></script><script src="cast/peter.js"></script><script src="cast/maya.js"></script>
+<script>
+/* one row per character: poses, then expressions. Used to compare one round of changes with the next. */
+const S=Studio,names=Object.keys(S.cast),cv=document.getElementById('c'),g=cv.getContext('2d');cv.width=2400;cv.height=names.length*900;g.fillStyle='#e9e4da';g.fillRect(0,0,cv.width,cv.height);
+const base=o=>Object.assign({walk:0,phase:0,breath:0,lean:0,sway:0,time:1,gest:[],head:{yaw:0,pitch:0,roll:0,lid:0,gaze:[-.3,0],brow:0,ex:{smile:1},mouth:{w:1,o:0,r:0,s:1},time:1,sway:0}},o);
+const hd=o=>Object.assign(base().head,o);
+names.forEach((n,r)=>{const c=S.cast[n],sh=S.head.build(c),put=(x,y,k,st)=>{g.save();g.translate(x,y);g.scale(k*c.height,k*c.height);S.body.draw(new S.Pen(g),c,sh,st);g.restore()},Y=r*900+870;
+[base(),base({walk:1,phase:.02,sway:.5}),base({walk:1,phase:.3}),base({gest:[{name:'wave',t:.1,k:1}]}),base({gest:[{name:'back',t:.1,k:1}]}),base({gest:[{name:'both',t:.1,k:1}]}),base({gest:[{name:'watch',t:.1,k:1}],head:hd({pitch:.12})})].forEach((st,i)=>put(110+i*195,Y,.46,st));
+[hd({}),hd({ex:{surprise:1},mouth:{w:.8,o:.8,r:.8,s:0}}),hd({ex:{worry:1},mouth:{w:.9,o:.25,r:.1,s:-.4}}),hd({ex:{joy:1},mouth:{w:1.1,o:.7,r:0,s:1},blush:1})].forEach((h,i)=>{g.save();const x=1420+(i%2)*490,y=r*900+(i>>1)*450;g.beginPath();g.rect(x+5,y+5,480,440);g.clip();g.fillStyle=['#8fc7cf','#f2c879','#b9b3d6','#f3a98f'][i];g.fillRect(x,y,490,450);g.restore();g.save();g.beginPath();g.rect(x+5,y+5,480,440);g.clip();put(x+210,y+1700,.94,base({head:h}));g.restore()});});
+window.ready=true;
+</script>
