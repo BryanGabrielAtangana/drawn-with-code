@@ -23,7 +23,8 @@ const POSE = {
 const PALM = Z('-16,-14 -20,2 -26,24 -25,42 -12,48 8,49 23,42 25,28 22,6 16,-14'), THENAR = Z('-15,0 -26,14 -31,28 -24,36 -8,30 -6,8');
 S.hand = (p, c, at, ang, pose, flip = 1, sc = 1, from) => {
   /* the wrist: one piece of skin that runs from inside the sleeve into the palm, so the hand always belongs to the arm */
-  if (from) { const e = [at[0] - sin(ang) * 20 * sc, at[1] + cos(ang) * 20 * sc], q = taper([from, at, e], [38 * sc, 37 * sc, 40 * sc]); p.stroke(q.s, 7 * sc, c.line, 1); p.fill(q.s, c.skin.base); }
+  if (from && pose !== 'phone') { const e = [at[0] - sin(ang) * 20 * sc, at[1] + cos(ang) * 20 * sc], q = taper([from, at, e], [38 * sc, 37 * sc, 40 * sc]); p.stroke(q.s, 7 * sc, c.line, 1); p.fill(q.s, c.skin.base); }
+  if (pose === 'phone') return phone(p, c, at, ang, flip, sc, from);
   const k = c.skin, D = POSE[pose] || POSE.relaxed, W0 = p.W, s0 = sc * 1.12, line = c.line, lw = 3.4 / s0; p.W = ([x, y]) => { x *= flip * s0; y *= s0; return W0([at[0] + x * cos(ang) - y * sin(ang), at[1] + x * sin(ang) + y * cos(ang)]); };
   const w = 3.6 * 2 * sc, out = s => p.stroke(s, w, line, 1), lit = q => p.stroke(q.M.slice(3, -2).map(m => [m[0] - m[2] * .3, m[1]]), 3.6 * sc, k.lit, 0, .55);
   const th = taper(D.th, [17, 21, 17, 13]);
@@ -44,6 +45,26 @@ S.hand = (p, c, at, ang, pose, flip = 1, sc = 1, from) => {
 };
 /* a nail near the tip, seen from the back of the hand */
 const nail = (p, q, k, c, sz) => { const e = q.M[q.M.length - 1], a = q.ang, r = e[2] * .62 * sz, n = Array.from({ length: 20 }, (_, i) => { const t = i / 20 * 2 * PI, x = cos(t) * r * 1.15, y = sin(t) * r * .82; return [e[0] + cos(a) * (x + 1) - sin(a) * y, e[1] + sin(a) * (x + 1) + cos(a) * y]; }); p.fill(n, S.mixc ? k.hi : k.hi, .6); p.stroke(n, 1.3, c.line2, 1, .6); };
+
+/* holding a phone, seen from outside: the back of the phone, four fingers wrapped across it, the thumb coming round the other edge.
+   Drawn upright with the wrist at 0,0 and the phone above it. */
+const soft4 = (q, r) => { const o = []; q.forEach((b, i) => { const a = q[(i + 3) % 4], d = q[(i + 1) % 4], m = (t, l = hypot(t[0] - b[0], t[1] - b[1])) => [b[0] + (t[0] - b[0]) / l * min(r, l * .48), b[1] + (t[1] - b[1]) / l * min(r, l * .48)], s = m(a), e = m(d); for (let k = 0; k <= 6; k++) { const t = k / 6, u = 1 - t; o.push([u * u * s[0] + 2 * u * t * b[0] + t * t * e[0], u * u * s[1] + 2 * u * t * b[1] + t * t * e[1]]); } }); return o; };
+const phone = (p, c, at, ang, flip, sc, from) => {
+  const k = c.skin, ln = c.line, u = sc * 1.05, W0 = p.W, a = ang - PI; p.W = ([x, y]) => { x *= flip * u; y *= u; return W0([at[0] + x * cos(a) - y * sin(a), at[1] + x * sin(a) + y * cos(a)]); };
+  const lw = 6.6 * sc, ol = s => p.stroke(s, lw, ln, 1);
+  /* thumb, mostly behind the phone */ const th = taper([[-14, -36], [-38, -62], [-46, -96], [-38, -124]], [30, 24, 20, 16]); ol(th.s); p.fill(th.s, k.base); p.clip(th.s, () => p.glow(-46, -92, 9, 30, k.hi, .5));
+  /* phone: dark back, camera, thin edge lit by the screen on his side */
+  const body = soft4([[-39, -224], [42, -214], [44, -45], [-37, -53]], 11), side = soft4([[-32, -224], [52, -213], [53, -45], [-30, -53]], 11);
+  p.stroke(body, 7 * sc, '#06070c', 1); p.stroke(side, 7 * sc, '#06070c', 1); p.fill(side, p.lin(40, -214, 48, -50, '#e8f4ff', '#9cc6f5')); p.fill(body, p.lin(-38, -220, 40, -50, '#4a5270', '#2b3046', '#1d2132')); p.clip(body, () => p.fill([[-38, -222], [-8, -222], [-38, -150]], '#8e9abf', .28));
+  p.fill(soft4([[-32, -215], [-3, -211], [-3, -177], [-32, -180]], 8), '#141826'); for (const [x, y] of [[-23.5, -203], [-11.5, -201.5], [-23.5, -188]]) { p.fill(ell(x, y, 5), '#07090f'); p.stroke(ell(x, y, 5), 1.3, '#7f8bb0', 1); p.fill(ell(x - 1.4, y - 1.4, 1.4), '#cfe0ff'); }
+  /* back of the hand and wrist, in front of the phone */
+  const palm = Z('-18,-12 -32,-34 -42,-62 -40,-98 -30,-116 -8,-112 14,-84 22,-50 24,-26 10,-8'); ol(palm); const loc = p.W, inv = loc([-7, -27]), wr = from && taper([from, [lerp(at[0], inv[0], .12), lerp(at[1], inv[1], .12)], inv], [40 * sc, 41 * sc, 43 * sc]); if (wr) { p.W = W0; p.stroke(wr.s, lw, ln, 1); p.W = loc; } const F = [[-104, 0], [-84.5, 3], [-65.5, 0], [-48, -9]].map(([y, e], i) => taper([[-24 + i * 2, y + 8], [2, y - 1], [30 + e, y - 3], [50 + e, y + 1]], [[19, 20, 18.5, 16], [19, 20.5, 19, 16.5], [18, 19.5, 18, 15.5], [16, 17, 15.5, 13.5]][i]));
+  for (const q of [...F].reverse()) ol(q.s); p.fill(palm, k.base);
+  for (const q of [...F].reverse()) { p.soft(q.s.map(v => [v[0] + 1, v[1] + 5]), '#0a0610', .22, 5); p.stroke(q.s, lw * .55, ln, 1); p.fill(q.s, p.lin(-20, 0, 54, 0, k.base, k.base, k.low)); p.clip(q.s, () => { p.stroke(q.M.slice(5).map(m => [m[0], m[1] + m[2] * .85]), 5.5 * sc, k.shade, 0, .5); p.stroke(q.M.slice(5, -4).map(m => [m[0], m[1] - m[2] * .45]), 3.4 * sc, k.lit, 0, .7); }); for (const j of [8, 9.6, 17]) { const m = q.M[Math.round(j)]; p.ink(O(`${m[0] - .5},${m[1] - 6} ${m[0] + 1.6},${m[1]} ${m[0] - .5},${m[1] + 5}`), 1.8, { c: c.line2, al: .7 }); } }
+  /* fingers melt into the back of the hand at the knuckles */
+  if (wr) { p.W = W0; p.fill(wr.s, k.base); p.W = loc; } p.fill(Z('-17,-13 -31,-34 -40,-62 -38,-96 -29,-112 -19,-108 -13,-84 -9,-60 -2,-38 18,-28 14,-14 0,-6'), k.base); p.clip(palm, () => { p.glow(-26, -66, 14, 34, k.lit, .7); }); for (const [x, y] of [[-12, -86], [-9, -67], [-3, -50]]) p.ink(O(`${x + 5},${y - 1} ${x - 3},${y + 1} ${x - 10},${y + 5}`), 2.7, { a: 1, in: .01, b: .05, out: .9, c: ln });
+  p.W = W0;
+};
 
 /* ---- close-up grip: right hand holding a phone, seen by the person holding it ---- */
 S.grip = (p, c, w, h, screen, sleeve = ['#2b2f3d', '#090a10', '#f3eee6']) => {
