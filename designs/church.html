@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><title>The church</title><style>body{margin:0;background:#111}canvas{display:block}</style><canvas id="c"></canvas>
-<script src="../studio/draw.js"></script><script src="../studio/head.js"></script><script src="../studio/body.js"></script><script src="../cast/james.js"></script><script src="../cast/david.js"></script><script src="../sets/church.js"></script>
+<script src="../studio/draw.js"></script><script src="../studio/head.js"></script><script src="../studio/body.js"></script><script src="../cast/john.js"></script><script src="../cast/peter.js"></script><script src="../cast/maya.js"></script><script src="../cast/james.js"></script><script src="../cast/david.js"></script><script src="../cast/band.js"></script><script src="../sets/church.js"></script>
 <script>
 const S=Studio,n=+(new URLSearchParams(location.search).get('n')||1),cv=document.getElementById('c'),W=2400,H=1350;cv.width=W;cv.height=H;const g=cv.getContext('2d'),p=new S.Pen(g),t=1.2;
 const [x,y,z]={1:[-60,-960,.42],2:[-20,-1500,1.45]}[n],set=S.sets.church;S.body.GEST.praise=t=>({near:{p:[330+8*Math.sin(t),6],a:Math.PI+.1,pose:'open',el:1}});
