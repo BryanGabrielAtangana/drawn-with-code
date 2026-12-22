@@ -25,6 +25,7 @@ S.hand = (p, c, at, ang, pose, flip = 1, sc = 1, from) => {
   /* the wrist: one piece of skin that runs from inside the sleeve into the palm, so the hand always belongs to the arm */
   if (from && pose !== 'phone') { const e = [at[0] - sin(ang) * 20 * sc, at[1] + cos(ang) * 20 * sc], q = taper([from, at, e], [38 * sc, 37 * sc, 40 * sc]); p.stroke(q.s, 5.2 * sc * (S.hand.thin || 1), c.line, 1); p.fill(q.s, c.skin.base); }
   if (pose === 'phone') return phone(p, c, at, ang, flip, sc, from);
+  if (pose === 'none') return; if (pose === 'clasp') return clasp(p, c, at, ang, flip, sc);
   const k = c.skin, D = POSE[pose] || POSE.relaxed, W0 = p.W, s0 = sc * 1.12, line = c.line, lw = 3.4 / s0; p.W = ([x, y]) => { x *= flip * s0; y *= s0; return W0([at[0] + x * cos(ang) - y * sin(ang), at[1] + x * sin(ang) + y * cos(ang)]); };
   const T = S.hand.thin || 1, w = 2.6 * 2 * sc * T, out = s => p.stroke(s, w, line, 1), lit = q => p.stroke(q.M.slice(4, -4).map(m => [m[0] - m[2] * .34, m[1]]), 2.4 * sc, k.lit, 0, .5);
   const th = taper(D.th, [15, 18, 14.5, 11]);
@@ -46,6 +47,19 @@ S.hand = (p, c, at, ang, pose, flip = 1, sc = 1, from) => {
 /* a nail near the tip, seen from the back of the hand */
 const nail = (p, q, k, c, sz) => { const e = q.M[q.M.length - 1], a = q.ang, r = e[2] * .62 * sz, n = Array.from({ length: 20 }, (_, i) => { const t = i / 20 * 2 * PI, x = cos(t) * r * 1.15, y = sin(t) * r * .82; return [e[0] + cos(a) * (x + 1) - sin(a) * y, e[1] + sin(a) * (x + 1) + cos(a) * y]; }); p.fill(n, S.mixc ? k.hi : k.hi, .6); p.stroke(n, 1.3 * (S.hand.thin || 1), c.line2, 1, .6); };
 
+/* two hands folded in prayer, fingers interlocked, seen from the near side. The near arm draws it; give the far arm the pose 'none'.
+   We see the back of the near hand, its fingers going over, and the far fingertips coming between them to rest on it. */
+const clasp = (p, c, at, ang, flip, sc) => {
+  const k = c.skin, s0 = sc * 1.22, W0 = p.W, th = S.hand.thin || 1, w = 5.2 * sc * th; p.W = ([x, y]) => { x *= flip * s0; y *= s0; return W0([at[0] + x * cos(ang) - y * sin(ang), at[1] + x * sin(ang) + y * cos(ang)]); };
+  const out = s => p.stroke(s, w, c.line, 1), far = Z('-20,-4 -31,18 -34,42 -27,62 -6,72 16,68 27,54 28,30 18,0'); out(far); p.fill(far, k.low);
+  const ft = taper([[-16, 66], [-31, 56], [-39, 38], [-37, 20]], [17, 16.5, 14.5, 11]); out(ft.s); p.fill(ft.s, k.base); nail(p, ft, k, c, .9);
+  out(PALM); const N = [-18, -6, 6.4, 18].map((x, i) => taper([[x, 30], [x, 47], [x * .96, [61, 65, 63, 57][i]]], [12.8, 13.6, 12.4])); for (const q of N) out(q.s); p.fill(PALM, k.base);
+  for (const q of [...N].reverse()) { p.stroke(q.s, w * .62, c.line, 1); p.fill(q.s, k.base); p.clip(q.s, () => { const m = q.M[q.M.length - 1]; p.glow(m[0], m[1] + 5, 13, 11, k.shade, .9); }); }
+  p.fill(Z('-23,4 -25,34 -12,43 8,44 22,38 24,26 21,4'), k.base); p.glow(-4, 18, 20, 20, k.lit, .6); p.clip(PALM, () => p.fill(Z('13,-20 17,10 18,30 20,50 34,50 34,-20'), k.shade, .35));
+  const T = [-12.2, .2, 12.4].map((x, i) => taper([[x, 60], [x + .3, 46], [x + .4, [27, 25, 29][i]]], [10.6, 11.4, 9.4])); for (const q of T) { p.soft(q.s.map(v => [v[0] + 1.6, v[1] - 1]), k.deep, .5, 3); p.stroke(q.s.slice(5, -5), w * .8, c.line, 0); p.fill(q.s, k.base); p.clip(q.s, () => p.stroke(q.M.map(m => [m[0] + m[2] * .85, m[1]]), 4 * sc, k.shade, 0, .5)); nail(p, q, k, c, .95); }
+  const nt = taper([[-8, 2], [-25, 16], [-31, 32], [-27, 47]], [15, 17, 14.5, 11]); p.stroke(nt.s.slice(8, -8), w, c.line, 0); p.fill(nt.s, k.base); p.fill(ell(-10, 8, 10, 11), k.base); nail(p, nt, k, c, .9); p.stroke(nt.M.slice(8, -5).map(m => [m[0] - m[2] * .34, m[1]]), 2.4 * sc, k.lit, 0, .5);
+  p.W = W0;
+};
 /* holding a phone, seen from outside: the back of the phone, four fingers wrapped across it, the thumb coming round the other edge.
    Drawn upright with the wrist at 0,0 and the phone above it. */
 const soft4 = (q, r) => { const o = []; q.forEach((b, i) => { const a = q[(i + 3) % 4], d = q[(i + 1) % 4], m = (t, l = hypot(t[0] - b[0], t[1] - b[1])) => [b[0] + (t[0] - b[0]) / l * min(r, l * .48), b[1] + (t[1] - b[1]) / l * min(r, l * .48)], s = m(a), e = m(d); for (let k = 0; k <= 6; k++) { const t = k / 6, u = 1 - t; o.push([u * u * s[0] + 2 * u * t * b[0] + t * t * e[0], u * u * s[1] + 2 * u * t * b[1] + t * t * e[1]]); } }); return o; };

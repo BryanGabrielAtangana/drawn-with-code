@@ -20,6 +20,7 @@ const heads = {}, still = { walk: 0, phase: 0, lean: 0, sway: .1 };
 const play = (p, n, x, y, t, face, gest, hd, lean = 0) => { const c = S.band[n], g = p.g, u = t + x * .001; g.save(); g.translate(x, y); g.scale(.9 * face * c.height, .9 * c.height); S.body.draw(new S.Pen(g), c, heads[n] = heads[n] || S.head.build(c), { ...still, breath: .5 + .5 * sin(u * 2), lean: lean + .012 * sin(u * 1.9), time: t, gest: gest ? [{ name: gest, t: u, k: 1 }] : [], head: { yaw: 0, pitch: 0, roll: .05 * sin(u * 1.9), lid: 1, gaze: [0, 0], brow: .3, blush: .1, ex: { smile: 1 }, mouth: { w: 1, o: 0, r: 0, s: .9 }, time: t, sway: 0, ...hd } }); g.restore(); };
 const stand = (p, x, y, d) => { p.stroke([[x - 80, -70], [x, -110], [x + 80, -70]], 13, '#15121b'); p.stroke([[x, -80], [x, y + 70]], 12, '#2a2734'); p.stroke([[x, y + 74], [x + d * 34, y + 18]], 24, '#1a1720'); p.fill(ell(x + d * 42, y, 28, 31), '#7d7a8c'); p.stroke(ell(x + d * 42, y, 28, 31), 4, LINE, 1); };
 const keyboard = (p, x) => { for (const d of [-1, 1]) p.stroke([[x - d * 230, -80], [x + d * 210, -860]], 20, '#15121b'); const top = [[x - 350, -960], [x + 350, -960], [x + 400, -900], [x - 400, -900]]; p.fill(top, '#e9e4ee'); for (let i = 1; i < 32; i++) p.stroke([[lerp(x - 350, x + 350, i / 32), -960], [lerp(x - 400, x + 400, i / 32), -900]], i % 7 === 3 || i % 7 === 0 ? 2 : 8, i % 7 === 3 || i % 7 === 0 ? '#8a8496' : '#17131f'); p.stroke(top, 5, LINE, 1); const f = R(x - 402, -902, 804, 84); p.fill(f, p.lin(0, -902, 0, -818, '#5a2430', '#34151f')); p.stroke(f, 6, LINE, 1); };
+const quiet = p => { keyboard(p, -2230); kit(p, () => {}); };
 const band = (p, t) => { const m = o => ({ mouth: { w: .8, o, r: .45, s: .4 } }), o = .75 + .3 * sin(t * 2.3);
   play(p, 'keys', -2290, -80, t, -1, 'keys', { pitch: .12 }, -.02); keyboard(p, -2230);
   play(p, 'singer1', -1230, -80, t, -1, 'lift', { roll: .08, ...m(o) }); stand(p, -1050, -1270, -1); play(p, 'singer2', -790, -80, t, -1, '', { pitch: -.05, ...m(o * .9) }); stand(p, -610, -1262, -1);
@@ -46,7 +47,8 @@ S.sets.church = {
   over: { paint() {}, live(p, t) { mic(p); for (const [x, y, s, o] of FAR) back(p, x, y, s, o, t); } },
   crowd(p, t) { for (const [x, y, s, o] of CROWD) back(p, x, y, s, o, t); family(p, -800, 690, 1.02, t); },
   /* behind the people: the room goes dark and the beams come down, feathered so no edge shows */
-  live(p, t) { const g = p.g, f = 1 + .05 * sin(t * 1.7), T = g.getTransform();
+  after: false, /* true once the service is over: house lights, no beams, empty instruments */
+  live(p, t) { if (this.after) { quiet(p); return; } const g = p.g, f = 1 + .05 * sin(t * 1.7), T = g.getTransform();
     /* in a close-up the band goes softly out of focus */
     if (T.a > .9) { const c = this.soft = this.soft || document.createElement('canvas'), k = .5; c.width = g.canvas.width * k; c.height = g.canvas.height * k; const q = c.getContext('2d'); q.setTransform(T.a * k, 0, 0, T.d * k, T.e * k, T.f * k); band(new S.Pen(q), t); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.filter = 'blur(11px)'; g.drawImage(c, 0, 0, g.canvas.width, g.canvas.height); g.restore(); } else band(p, t);
     g.save(); g.globalCompositeOperation = 'multiply'; p.fill(R(-6000, -5000, 12000, 8000), '#83769f'); for (const x of [-2300, 2500]) p.glow(x, -1500, 1500, 2600, '#241c4a', .38); g.globalCompositeOperation = 'screen';
@@ -55,6 +57,6 @@ S.sets.church = {
     for (const x of [-2230, 2340]) p.glow(x, -1150, 520, 900, '#a8623c', .3);
     p.glow(30, -1150, 1000, 1400, '#ffb861', .5); p.glow(30, 20, 1250, 150, '#ffd48a', .75); g.restore(); },
   /* over everything: a little warmth on him from above, dust, then the crowd in silhouette */
-  relight(p, t) { const g = p.g; g.globalCompositeOperation = 'soft-light'; p.glow(20, -1750, 620, 900, '#ffd08a', .5); g.globalCompositeOperation = 'screen'; for (let i = 0; i < 40; i++) { const x = (rnd(i) - .5) * 2600 + sin(t * .4 + i) * 40, y = -300 - ((rnd(i + 9) * 2300 + t * 14) % 2300), r = 7 + rnd(i) * 9; p.glow(x, y, r, r, '#fff0c8', .4); } g.globalCompositeOperation = 'source-over'; this.crowd(p, t); }
+  relight(p, t) { const g = p.g; if (this.after) { g.globalCompositeOperation = 'multiply'; p.fill(R(-6000, -5000, 12000, 8000), '#f2dcc6'); p.glow(-2600, -900, 1300, 2400, '#7a6a94', .6); p.glow(2600, -900, 1300, 2400, '#7a6a94', .6); g.globalCompositeOperation = 'screen'; p.glow(0, -2500, 2600, 1500, '#ffcf8f', .24); g.globalCompositeOperation = 'soft-light'; p.glow(0, -1200, 2400, 2000, '#ffe6b8', .42); g.globalCompositeOperation = 'source-over'; return; } g.globalCompositeOperation = 'soft-light'; p.glow(20, -1750, 620, 900, '#ffd08a', .5); g.globalCompositeOperation = 'screen'; for (let i = 0; i < 40; i++) { const x = (rnd(i) - .5) * 2600 + sin(t * .4 + i) * 40, y = -300 - ((rnd(i + 9) * 2300 + t * 14) % 2300), r = 7 + rnd(i) * 9; p.glow(x, y, r, r, '#fff0c8', .4); } g.globalCompositeOperation = 'source-over'; this.crowd(p, t); }
 };
 })();

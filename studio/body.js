@@ -48,7 +48,7 @@ S.body = {
     const g = p.g, w = st.walk, ph = st.phase, bob = w * (-10 - 12 * cos(ph * 4 * PI + .5)) + st.breath * 2, lean = st.lean - w * .035;
     /* torso bends about the hips */
     const HX = MID, HY = 700, tw = ([x, y]) => { const k = lean * clamp((HY - y) / 420, 0, 1.25), dx = x - HX, dy = y - HY; return [HX + dx * cos(k) - dy * sin(k), HY + dx * sin(k) + dy * cos(k) + bob - (y < 460 ? st.breath * 2.5 : 0)]; };
-    const nk = tw([72, 214]), hr = st.head.roll + lean * .6, hc = cos(hr), hs = sin(hr), place = ([x, y]) => { const dx = x - 72, dy = y - 190; return [nk[0] + dx * hc - dy * hs, nk[1] + 14 + dx * hs + dy * hc]; };
+    const nk = tw([72, 214]), hr = st.head.roll + lean * .6, hc = cos(hr), hs = sin(hr), place = ([x, y]) => { const hz = c.headScale || 1, dx = (x - 72) * hz, dy = (y - 190) * hz; return [nk[0] + dx * hc - dy * hs, nk[1] + 14 + dx * hs + dy * hc]; };
     const F = S.head.mapper(st.head, place);
     /* arms */
     const sw = sin(ph * 2 * PI), arm = side => { const near = side === 'near', s = tw(near ? [186, 296] : [-40, 292]), R0 = REST[side], sg = near ? 1 : -1; let P = [R0.p[0] + w * (sg * sw * 120), R0.p[1] - w * (18 + 30 * Math.abs(sw))], A = R0.a + w * sg * sw * -.45, m = { pose: R0.pose, flip: 1 };

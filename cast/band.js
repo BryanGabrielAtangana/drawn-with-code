@@ -32,6 +32,7 @@ Object.assign(S.body.GEST, {
   lift: t => ({ near: { p: [318 + 8 * sin(t * 1.2), 180], a: PI + .12, pose: 'open', el: 1 } })
 });
 const one = (from, hair, outfit, o = {}) => ({ ...from, name: '', outfit, hair, glasses: false, beard: null, ...o });
+S.hairs = HAIR; S.wear = wear;
 S.band = {
   singer1: one(C.john, HAIR.afro, wear('#4a2f52', '#30203c', '#5e3e66', '#b06a5a'), { shape: C.maya.shape, nose: .84, noseSoft: .3, handSize: .9, height: .93 }),
   singer2: one(C.maya, HAIR.bun, wear('#27424c', '#182c36', '#335662', '#a8705a'), { height: .92, hideEar: false }),
