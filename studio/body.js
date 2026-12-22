@@ -44,7 +44,8 @@ const foot = u => { u = ((u % 1) + 1) % 1; if (u < .55) { const k = u / .55; ret
 
 S.body = {
   GROUND, MID, SIT, CYCLE, GEST,
-  draw(p, c, sh, st) {
+  /* window.TALK = {who, o, w, r}: the storyboard's simple lip movement, laid over any still picture */
+  draw(p, c, sh, st) { const tk0 = window.TALK; if (tk0 && tk0.who === c.name) st = { ...st, head: { ...st.head, mouth: { ...st.head.mouth, ...tk0.m } } };
     const g = p.g, w = st.walk, ph = st.phase, bob = w * (-10 - 12 * cos(ph * 4 * PI + .5)) + st.breath * 2, lean = st.lean - w * .035;
     /* torso bends about the hips */
     const HX = MID, HY = 700, tw = ([x, y]) => { const k = lean * clamp((HY - y) / 420, 0, 1.25), dx = x - HX, dy = y - HY; return [HX + dx * cos(k) - dy * sin(k), HY + dx * sin(k) + dy * cos(k) + bob - (y < 460 ? st.breath * 2.5 : 0)]; };

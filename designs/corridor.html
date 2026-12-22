@@ -1,12 +1,23 @@
 <!doctype html><meta charset="utf-8"><title>The corridor and the door</title><style>body{margin:0;background:#111}canvas{display:block}</style><canvas id="c"></canvas>
 <script src="../studio/draw.js"></script><script src="../studio/head.js"></script><script src="../studio/hands.js"></script><script src="../studio/body.js"></script><script src="../cast/james.js"></script><script src="../cast/david.js"></script><script src="../sets/corridor.js"></script>
+<script src="../sets/kitchen.js"></script>
 <script>
 const S=Studio,n=+(new URLSearchParams(location.search).get('n')||1),cv=document.getElementById('c'),W=2400,H=1350;cv.width=W;cv.height=H;const g=cv.getContext('2d'),p=new S.Pen(g);
-const shot={1:{set:'corridor',l:'night',cam:[0,-1010,.52]},2:{set:'corridor',l:'evening',cam:[640,-1285,.45]},3:{set:'corridor-open',l:'open',cam:[0,-1010,.52]}}[n],set=S.sets[shot.set],[x,y,z]=shot.cam;
+const shot={1:{set:'corridor',l:'night',cam:[0,-1010,.52]},2:{set:'corridor',l:'evening',cam:[640,-1285,.45]},3:{set:'corridor-open',l:'open',cam:[0,-1010,.52]},4:{set:'corridor',l:'evening',cam:[260,-1080,.62]},5:{set:'corridor',l:'evening',cam:[0,-1010,.52]},6:{set:'corridor',l:'night',cam:[330,-1080,.62]},7:{set:'corridor',l:'night',cam:[380,-1330,1.05]},8:{set:'corridor',l:'night',cam:[330,-1180,.82]},9:{set:'corridor',l:'dark',cam:[330,-1180,.82]},10:{set:'corridor',l:'dark',cam:[560,-1500,1.55]}}[n],set=S.sets[shot.set],[x,y,z]=shot.cam;
 g.save();g.translate(W/2,H/2);g.scale(z,z);g.translate(-x,-y);set.layers[0].paint(p);
 if(n===2){S.rice(p,-60,70,1.25);g.save();g.translate(-250,-46);g.rotate(-.05);const c=[[-120,-14],[120,-14],[134,52],[-134,52]];p.fill(c,'#ffeeb0');p.stroke(c,4,'#2c2430',1);g.fillStyle='#c8322e';g.font='700 34px "Comic Neue",Inter,sans-serif';g.textAlign='center';g.fillText('Get well soon!',0,32);g.restore();
  const c2=S.cast.david;g.save();g.translate(1130,40);const q=g.createRadialGradient(0,0,0,0,0,300);g.save();g.scale(1,.09);q.addColorStop(0,'rgba(20,12,30,.55)');q.addColorStop(1,'rgba(20,12,30,0)');g.fillStyle=q;g.fillRect(-300,-300,600,600);g.restore();g.scale(-c2.height,c2.height);
  S.body.draw(new S.Pen(g),c2,S.head.build(c2),{walk:1,phase:.06,breath:0,lean:0,sway:.3,time:1,gest:[],head:{yaw:.1,pitch:.13,roll:.02,lid:.12,gaze:[-.1,.6],brow:0,blush:0,ex:{worry:.7,smile:.3},mouth:{w:.92,o:0,r:0,s:-.05},time:1,sway:0}});g.restore();}
+if(n>5)S.nightWash=n===10?'#7480b8':'#6472ac';
+if(n>3&&n!==5){const G=S.body.GEST,PI=Math.PI;G.case=()=>({near:{p:[318,548],a:.1,pose:'fist'}});G.potDown=()=>({far:{p:[-190,560],a:PI*.42,pose:'fist',front:2,flip:-1}});G.knock=()=>({far:{p:[-262,300],a:PI*.72,pose:'fist',front:2,flip:-1}});
+ const J=S.cast.james,D=S.cast.david,put=(c,x,o,f=1,before)=>{g.save();g.translate(x,40);g.save();g.scale(1,.09);p.glow(0,0,300,300,'#140c1e',.5);g.restore();g.scale(f*c.height,c.height);const q=new S.Pen(g);g.save();g.translate(-66,-1545);before&&before(q);g.restore();S.body.draw(q,c,S.head.build(c),{walk:0,phase:0,breath:.4,lean:0,sway:.1,time:1,...o,gest:(o.g||[]).map(name=>({name,t:1,k:1})),head:{yaw:0,pitch:0,roll:0,lid:0,gaze:[-.4,0],brow:0,blush:0,ex:{smile:1},mouth:{w:1,o:0,r:0,s:1},time:1,sway:0,...o.head}});g.restore()};
+ const gc=q=>{const {Z,O}=S,b=Z('300,560! 330,556! 336,760 352,850 400,900 404,985 366,1040 372,1110 440,1190 452,1330 400,1470 330,1530! 290,1530! 222,1470 170,1330 184,1190 250,1110 256,1040 218,985 222,900 268,850 286,760').map(v=>[v[0]+4,v[1]-34]);q.fill(b,q.lin(170,900,450,1300,'#5a4038','#3b2826','#241719'));q.ink(b,7,{closed:1,c:'#150c0d'})};
+ if(n===4)put({...J,outfit:J.outfits.coat},640,{walk:1,phase:.06,g:['case'],head:{lid:.75,ex:{smile:.9,worry:.1},mouth:{w:.8,o:0,r:.2,s:.6},roll:.03}},1,gc);
+ const pot=q=>S.pot(q,-196,566,1,0);
+ if(n===6)put(D,940,{walk:1,phase:.06,g:['potDown'],head:{gaze:[-.5,.6],pitch:.08,ex:{smile:.2,worry:.8},mouth:{w:.92,o:0,r:0,s:-.1}}},1,pot);
+ if(n===7)put(D,640,{g:['potDown'],lean:.03,head:{gaze:[-.6,.9],pitch:.14,lid:.12,ex:{smile:.1,worry:.9},mouth:{w:.88,o:0,r:0,s:-.2}}},1,pot);
+ if(n===8||n===9){S.pot(p,1330,-44,1,0);put(D,690,{g:n===8?['knock']:[],lean:.02,head:{gaze:[-.6,.3],pitch:.03,ex:{smile:.3,worry:.7},mouth:{w:.95,o:0,r:0,s:.1}}},1)}
+ if(n===10)put(D,690,{lean:.05,head:{gaze:[-.4,1],pitch:.24,roll:-.03,lid:.45,ex:{smile:.3,worry:.7},mouth:{w:.9,o:0,r:0,s:.05}}},1)}
 set.relight(p,1,shot.l);g.restore();
 const v=g.createRadialGradient(W/2,H/2,H*.5,W/2,H/2,W*.62);v.addColorStop(0,'rgba(8,5,16,0)');v.addColorStop(1,`rgba(8,5,16,${n===2?.12:.62})`);g.fillStyle=v;g.fillRect(0,0,W,H);window.ready=true;
 </script>
