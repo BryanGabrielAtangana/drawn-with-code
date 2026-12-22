@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>Phone hold</title><style>html,body{margin:0;background:#aeb8c0}canvas{display:block;width:2400px;height:1350px}</style><canvas id="c"></canvas>
+<script src="../studio/draw.js"></script><script src="../studio/head.js"></script><script src="../studio/hands.js"></script><script src="../studio/body.js"></script><script src="../cast/james.js"></script><script src="../cast/david.js"></script>
+<script>const S=Studio,cv=document.getElementById('c');cv.width=2400;cv.height=1350;const g=cv.getContext('2d'),p=new S.Pen(g);g.fillStyle='#aeb8c0';g.fillRect(0,0,2400,1350);
+const sl=(c)=>{p.stroke([[60,40],[330,230]],92,'#090a10');p.stroke([[60,40],[330,230]],82,c);p.stroke([[52,34],[72,48]],92,'#090a10');p.stroke([[54,36],[70,47]],84,'#f3eee6')};
+[['james',620,5.2,'#2b2f3d'],['david',1700,5.2,'#7d9468']].forEach(([n,x,z,c])=>{g.save();g.translate(x,1180);g.scale(z,z);sl(c);S.hand(p,S.cast[n],[0,0],Math.PI-.3,'phone',1,1,[52,36]);g.restore()});
+g.save();g.translate(1180,420);sl('#2b2f3d');S.hand(p,S.cast.james,[0,0],Math.PI-.3,'phone',1,1,[52,36]);g.restore();window.ready=true</script>
