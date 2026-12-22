@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>The corridor and the door</title><style>body{margin:0;background:#111}canvas{display:block}</style><canvas id="c"></canvas>
+<script src="../studio/draw.js"></script><script src="../studio/head.js"></script><script src="../studio/body.js"></script><script src="../cast/james.js"></script><script src="../cast/david.js"></script><script src="../sets/corridor.js"></script>
+<script>
+const S=Studio,n=+(new URLSearchParams(location.search).get('n')||1),cv=document.getElementById('c'),W=2400,H=1350;cv.width=W;cv.height=H;const g=cv.getContext('2d'),p=new S.Pen(g);
+const shot={1:{set:'corridor',l:'night',cam:[0,-1010,.52]},2:{set:'corridor',l:'evening',cam:[640,-1080,.5]},3:{set:'corridor-open',l:'open',cam:[0,-1010,.52]}}[n],set=S.sets[shot.set],[x,y,z]=shot.cam;
+g.save();g.translate(W/2,H/2);g.scale(z,z);g.translate(-x,-y);set.layers[0].paint(p);
+if(n===2){S.rice(p,-60,70,1.25);g.save();g.translate(-250,-46);g.rotate(-.05);const c=[[-120,-14],[120,-14],[134,52],[-134,52]];p.fill(c,'#ffeeb0');p.stroke(c,4,'#2c2430',1);g.fillStyle='#c8322e';g.font='700 34px "Comic Neue",Inter,sans-serif';g.textAlign='center';g.fillText('Get well soon!',0,32);g.restore();
+ const c2=S.cast.david;g.save();g.translate(1130,40);const q=g.createRadialGradient(0,0,0,0,0,300);g.save();g.scale(1,.09);q.addColorStop(0,'rgba(20,12,30,.55)');q.addColorStop(1,'rgba(20,12,30,0)');g.fillStyle=q;g.fillRect(-300,-300,600,600);g.restore();g.scale(-c2.height,c2.height);
+ S.body.draw(new S.Pen(g),c2,S.head.build(c2),{walk:1,phase:.06,breath:0,lean:0,sway:.3,time:1,gest:[],head:{yaw:.1,pitch:.13,roll:.02,lid:.12,gaze:[-.1,.6],brow:0,blush:0,ex:{worry:.7,smile:.3},mouth:{w:.92,o:0,r:0,s:-.05},time:1,sway:0}});g.restore();}
+set.relight(p,1,shot.l);g.restore();
+const v=g.createRadialGradient(W/2,H/2,H*.5,W/2,H/2,W*.62);v.addColorStop(0,'rgba(8,5,16,0)');v.addColorStop(1,`rgba(8,5,16,${n===2?.45:.62})`);g.fillStyle=v;g.fillRect(0,0,W,H);window.ready=true;
+</script>

@@ -51,7 +51,7 @@ S.film = (canvas, film, timing) => {
     if (set.over) { paint(sc.set, 'o', set.over, cam, 0); view(cam, 1, () => set.over.live && set.over.live(new Pen(g), t)); }
     if (set.front && cam.z < .7) paint(sc.set, 'f', set.front, cam, 9);
     if (s.over) shoulder(s.over, place[s.over].filter(p => p.at <= t + 1e-6).pop().face > 0 ? -1 : 1, t);
-    if (sc.style !== 'pencil') GRADE[sc.light](); g.globalCompositeOperation = 'source-over';
+    if (set.relight) view(cam, 1, () => set.relight(new Pen(g), t, sc.light)); else if (sc.style !== 'pencil') GRADE[sc.light](); g.globalCompositeOperation = 'source-over';
     /* someone imagined: a pencil person sitting in the coloured world */
     if (s.ghost) { const k = sm(s.at + (s.ghostFrom || 0), s.at + (s.ghostFrom || 0) + 1.4, t); if (k > 0) { const back = off(), bg = back.getContext('2d'), keep = g; bg.setTransform(1, 0, 0, 1, 0, 0); bg.clearRect(0, 0, W, H); g = bg; view(cam, 1, () => person(s.ghost, state(s.ghost, t), set)); g = keep; g.drawImage(S.pencil(back, t, { amount: k, ghost: true }), 0, 0); if (set.over) { paint(sc.set, 'o', set.over, cam, 0); view(cam, 1, () => set.over.live && set.over.live(new Pen(g), t)); } } }
     /* memories: the frame turns to pencil just before the cut, and colour floods back after it */
