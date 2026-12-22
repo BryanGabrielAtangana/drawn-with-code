@@ -5,7 +5,7 @@ const S=Studio,n=+(new URLSearchParams(location.search).get('n')||1),cv=document
 const [x,y,z]={1:[-60,-960,.42],2:[-20,-1500,1.45]}[n],set=S.sets.church;S.body.GEST.praise=t=>({near:{p:[330+8*Math.sin(t),6],a:Math.PI+.1,pose:'open',el:1}});
 g.fillStyle='#0e0a16';g.fillRect(0,0,W,H);g.save();g.translate(W/2,H/2);g.scale(z,z);g.translate(-x,-y);if(n===2)g.filter='blur(9px)';
 if(n===2){const c=document.createElement('canvas');c.width=W;c.height=H;const q=c.getContext('2d');q.translate(W/2,H/2);q.scale(z,z);q.translate(-x,-y);set.layers[0].paint(new S.Pen(q));g.save();g.setTransform(1,0,0,1,0,0);g.filter='blur(12px)';g.drawImage(c,0,0);g.restore();g.filter='none'}else set.layers[0].paint(p);
-set.live(p,t);const c=S.cast.james;g.save();S.body.draw(new S.Pen(g),c,S.head.build(c),{walk:0,phase:0,breath:.5,lean:.02,sway:.1,time:t,gest:[{name:'praise',t,k:1}],head:{yaw:.02,pitch:-.1,roll:.06,lid:1,gaze:[0,0],brow:.7,blush:.1,ex:{smile:.6,worry:.4},mouth:{w:.8,o:1.15,r:.5,s:.3},time:t,sway:0}});g.restore();
+set.live(p,t);const c={...S.cast.james,outfit:S.cast.james.outfits.stage};g.save();S.body.draw(new S.Pen(g),c,S.head.build(c),{walk:0,phase:0,breath:.5,lean:.02,sway:.1,time:t,gest:[{name:'praise',t,k:1}],head:{yaw:.02,pitch:-.1,roll:.06,lid:1,gaze:[0,0],brow:.7,blush:.1,ex:{smile:.6,worry:.4},mouth:{w:.8,o:1.15,r:.5,s:.3},time:t,sway:0}});g.restore();
 set.over.live(p,t);if(n===2){const k=set.crowd;set.crowd=()=>{};set.relight(p,t);set.crowd=k}else set.relight(p,t);g.restore();
 const v=g.createRadialGradient(W/2,H/2,H*.5,W/2,H/2,W*.62);v.addColorStop(0,'rgba(8,5,16,0)');v.addColorStop(1,'rgba(8,5,16,.6)');g.fillStyle=v;g.fillRect(0,0,W,H);window.ready=true;
 </script>
