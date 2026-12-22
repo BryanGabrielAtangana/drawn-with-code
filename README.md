@@ -2,7 +2,10 @@
 
 A small animation studio where every picture is drawn by code. No image generator. Made for teaching through short story scenes: English first, then maths, physics, AI and more.
 
-First film: `episodes/01-meeting-a-friend/film.mp4` ("The News", 52 seconds, John and Peter).
+Films so far:
+
+1. `episodes/01-meeting-a-friend/film.mp4`: "The News" (52 seconds). Meeting a friend, asking for news, saying goodbye.
+2. `episodes/02-the-empty-chair/film.mp4`: "The Empty Chair" (39 seconds). Talking about the past, with memories drawn in pencil.
 
 ## How it fits together
 
@@ -22,6 +25,8 @@ Everything about a film is in its `storyboard.json`:
 - `lines`: who says what, the silence before it (`gap`), and the phrase to highlight for the learner (`key`)
 - `shots`: camera position and zoom at the start and end of each shot, background blur (`focus`), over-the-shoulder (`over`)
 - `act`: gestures. `feel`: expressions and where people look. `walk` and `place`: movement
+- `"style": "pencil"` on a scene draws it as a graphite memory. `"ghost": "peter"` on a shot puts a pencil person in the coloured world
+- `"voice": "over"` on a line means thoughts, `"voice": "phone"` means a phone call
 - Times can follow the dialogue: `"L8e+0.35"` means 0.35 seconds after line 8 ends (lines count from 0). Change a line and the film retimes itself.
 
 ## Making it

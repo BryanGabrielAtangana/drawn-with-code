@@ -135,6 +135,20 @@ For soft light, use a radial gradient that fades to transparent, scaled to an el
 
 Keep the head turn within about 14 degrees; beyond that the drawing needs a new view. Blink every 2 to 5 seconds, taking about 0.2 seconds. Add slow breathing, irises that lead the head, and cloth that lags behind it. Ease between expressions in about 0.2 seconds. Turn idle motion off when reduced motion is requested.
 
+## Pencil style for memories, dreams and imagined people
+
+Do not redraw the characters. Finish the colour frame, then redraw that frame as graphite, so faces stay identical in both styles. `studio/pencil.js` does this. The recipe:
+
+1. Lines: compare each point with its blurred surroundings. Where it is darker, draw a line. Add a fainter second line, slightly offset, like a searching hand.
+2. Shading: turn brightness into layers of long, thin strokes in two or three directions. Darker areas get more layers. Never use flat grey.
+3. Paper: warm off-white with a fine grain that breaks up every stroke.
+4. Leave the edges of the frame unfinished.
+5. Redraw with small wobbles about eight times a second, not on every frame.
+6. Keep one meaningful colour, such as a red scarf.
+7. Enter by spreading pencil strokes over the colour frame, and leave by letting colour flood back.
+
+A pencil person in a coloured scene means someone absent, remembered or imagined. Use it rarely, so it keeps its meaning.
+
 ## Faults to look for
 
 | Fault | Fix |

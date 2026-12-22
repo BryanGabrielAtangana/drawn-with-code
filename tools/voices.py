@@ -20,6 +20,9 @@ def mouth(a, text):
 t = 0; lines = []; clips = []
 for l in film['lines']:
     a, _ = k.create(l['say'], voice=VOICE[l['who']], speed=l.get('speed', 1.0), lang=film['language']); a = np.asarray(a, np.float32); q = np.where(np.abs(a) > .012)[0]; a = a[max(0, q[0] - 500):q[-1] + 1600]; a = a / np.abs(a).max() * .82
+    if l.get('voice') == 'phone':
+        from scipy.signal import butter, lfilter as lf
+        b1, a1 = butter(3, [420 / (SR / 2), 3100 / (SR / 2)], 'band'); a = np.tanh(lf(b1, a1, a) * 2.4).astype(np.float32); a = a / np.abs(a).max() * .7
     t += l['gap']; lines.append(dict(start=round(t, 3), end=round(t + len(a) / SR, 3), mouth=mouth(a, l['say']))); clips.append((t, a)); t += len(a) / SR
 end = round(t + film['end'], 3); (ep / 'timing.js').write_text('window.FILM = ' + json.dumps(film, ensure_ascii=False) + ';\nwindow.TIMING = ' + json.dumps(dict(fps=FPS, end=end, lines=lines)) + ';\n')
 
@@ -66,6 +69,14 @@ for a, z, st in sc:
             for q in range(rng.integers(2, 5)): d = np.arange(int(.07 * SR2)) / SR2; put(s0 + q * .11, np.sin(2 * np.pi * (f * d + 5200 * d * d * rng.choice([-1, 1]))) * np.sin(np.pi * d / .07), .012, rng.uniform(-.7, .7))
     else:
         for _ in range(int((z - a) * .5)): d = np.arange(int(.25 * SR2)) / SR2; put(rng.uniform(a + .4, z - .6), sum(np.sin(2 * np.pi * f * d) for f in (2310, 3890, 5420)) * np.exp(-d * 26), .008, rng.uniform(-.8, .8))
+if 'ring' in film:
+    r = T(film['ring'][0])
+    while r < T(film['ring'][1]): d = np.arange(int(.45 * SR2)) / SR2; put(r, np.sign(np.sin(2 * np.pi * 150 * d)) * .5 * np.sin(np.pi * d / .45) ** .3 * (.5 + .5 * np.sin(2 * np.pi * 26 * d)), .07); r += 1.1
+for z0, z1, s in [(T(s['from']), min(end, T(s['to'])), s) for s in film['scenes']]:
+    if s.get('light') == 'grey':
+        n = low(rng.normal(0, 1, N), .55) * np.clip(np.minimum((tt - z0) / .5, (z1 - tt) / .5), 0, 1); mix += (n * .012)[:, None]
+    if s.get('style') == 'pencil':  # the scratch of graphite as the memory is drawn
+        for q in np.arange(z0 - .9, min(z1, z0 + 1.6), .17): d = np.arange(int(.13 * SR2)) / SR2; x = rng.normal(0, 1, len(d)); put(q + rng.uniform(0, .05), (x - low(x, .7)) * np.sin(np.pi * d / .13) ** 2, .022, rng.uniform(-.4, .4))
 for w in film['walk']:
     a, z = T(w['from']), min(T(w['to']), end); x0 = [p for p in film['place'] if p['who'] == w['who'] and T(p['at']) <= a + 1e-6][-1]['x']; sp = abs(w['x'] - x0) / (T(w['to']) - a); step = 545 / 2 / sp; s = a + step * .6
     while s < z - .1: d = np.arange(int(.09 * SR2)) / SR2; put(s, low(rng.normal(0, 1, len(d)), .8) * np.exp(-d * 60), .16, -.3 if w['who'] == 'john' else .3); s += step

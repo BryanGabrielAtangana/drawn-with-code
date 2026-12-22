@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><title>Film stage</title><style>body{margin:0;background:#080408}canvas{display:block;width:100vw}</style><canvas id="c"></canvas>
-<script src="studio/draw.js"></script><script src="studio/head.js"></script><script src="studio/body.js"></script><script src="cast/john.js"></script><script src="cast/peter.js"></script><script src="cast/maya.js"></script><script src="sets/street.js"></script><script src="sets/cafe.js"></script><script src="studio/stage.js"></script>
+<script src="studio/draw.js"></script><script src="studio/head.js"></script><script src="studio/body.js"></script><script src="cast/john.js"></script><script src="cast/peter.js"></script><script src="cast/maya.js"></script><script src="sets/street.js"></script><script src="sets/cafe.js"></script><script src="studio/pencil.js"></script><script src="studio/stage.js"></script>
 <script>
 const ep=new URLSearchParams(location.search).get('ep')||'01-meeting-a-friend',s=document.createElement('script');s.src=`episodes/${ep}/timing.js`;
 s.onload=()=>{window.film=Studio.film(document.getElementById('c'),FILM,TIMING);window.ready=true;if(!location.search.includes('still')){const t0=performance.now();(function f(){film.draw((performance.now()-t0)/1000%film.end);requestAnimationFrame(f)})()}};document.body.append(s);

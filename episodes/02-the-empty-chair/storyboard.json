@@ -1,0 +1,58 @@
+{
+  "title": "The Empty Chair", "lesson": "Talking about the past: used to, always, I remember", "language": "en-us", "end": 6.0,
+  "scenes": [
+    { "id": "alone", "set": "cafe-alone", "light": "grey", "from": 0, "to": "L1-1.3", "hide": ["peter"] },
+    { "id": "memory-table", "set": "cafe", "light": "day", "style": "pencil", "from": "L1-1.3", "to": "L3-0.6" },
+    { "id": "memory-street", "set": "street", "light": "morning", "style": "pencil", "from": "L3-0.6", "to": "L5e+1.2" },
+    { "id": "now", "set": "cafe-alone", "light": "grey", "from": "L5e+1.2", "to": "end", "hide": ["peter"] }
+  ],
+  "ring": ["L6-2.1", "L6-0.4"],
+  "lines": [
+    { "who": "john", "voice": "over", "say": "Every morning, I used to come here with Peter.", "key": "I used to come here", "gap": 3.6, "speed": 0.88 },
+    { "who": "peter", "say": "You always order the same coffee!", "key": "You always order", "gap": 3.4 },
+    { "who": "john", "say": "And you are always late!", "key": "you are always late", "gap": 0.35 },
+    { "who": "john", "voice": "over", "say": "I remember the day we met.", "key": "I remember the day", "gap": 1.9, "speed": 0.88 },
+    { "who": "peter", "say": "Hi, I'm Peter. I'm new here.", "key": "I'm new here", "gap": 1.1 },
+    { "who": "john", "say": "I'm John. Welcome!", "gap": 0.4 },
+    { "who": "john", "say": "Peter?", "gap": 5.4, "speed": 0.9 },
+    { "who": "peter", "voice": "phone", "say": "Good morning, John! Guess who is having coffee alone.", "key": "Guess who", "gap": 0.6 },
+    { "who": "john", "say": "I was just thinking about you.", "key": "I was just thinking about you", "gap": 0.9, "speed": 0.88 }
+  ],
+  "place": [
+    { "who": "john", "at": 0, "x": -455, "face": 1, "seat": 1 }, { "who": "peter", "at": 0, "x": 455, "face": -1, "seat": 1 },
+    { "who": "john", "at": "L3-0.6", "x": -390, "face": 1 }, { "who": "peter", "at": "L3-0.6", "x": 1700, "face": -1 },
+    { "who": "john", "at": "L5e+1.2", "x": -455, "face": 1, "seat": 1 }, { "who": "peter", "at": "L5e+1.2", "x": 455, "face": -1, "seat": 1 }
+  ],
+  "walk": [ { "who": "peter", "from": "L3-0.6", "to": "L4-0.1", "x": 390 } ],
+  "act": [
+    { "who": "john", "do": "table", "from": -1, "to": "L3-0.6", "snap": 1 }, { "who": "peter", "do": "table", "from": "L1-1.4", "to": "L3-0.6", "snap": 1 },
+    { "who": "peter", "do": "offer", "from": "L1", "to": "L1e+0.2" }, { "who": "john", "do": "offer", "from": "L2", "to": "L2e+0.3" },
+    { "who": "peter", "do": "wave", "from": "L4-0.2", "to": "L4e-0.4" }, { "who": "john", "do": "offer", "from": "L5", "to": "L5e+0.6" },
+    { "who": "john", "do": "table", "from": "L5e+1.1", "to": "end+1", "snap": 1 }, { "who": "peter", "do": "table", "from": "L5e+1.1", "to": "end+1", "snap": 1 }, { "who": "john", "do": "chest", "from": "L8", "to": "L8e+0.3" }
+  ],
+  "feel": [
+    { "who": "john", "at": 0, "ex": "worry", "s": 0, "gaze": [-0.2, 0.75], "pitch": 0.12 }, { "who": "john", "at": 2.9, "gaze": [-0.55, 0.05], "pitch": 0.02 }, { "who": "john", "at": "L0e-0.6", "ex": "smile", "s": 0.35, "ease": 0.8 },
+    { "who": "peter", "at": 0, "ex": "smile", "s": 1, "gaze": [-0.5, 0] },
+    { "who": "john", "at": "L1-1.3", "ex": "smile", "s": 1, "gaze": [-0.5, 0], "pitch": 0 }, { "who": "peter", "at": "L1e-0.4", "ex": "joy", "s": 1.2 }, { "who": "john", "at": "L2e-0.5", "ex": "joy", "s": 1.2 }, { "who": "peter", "at": "L2+0.3", "ex": "surprise", "s": 0.6 }, { "who": "peter", "at": "L2e", "ex": "joy", "s": 1.2 },
+    { "who": "john", "at": "L3-0.6", "ex": "smile", "s": 0.6 }, { "who": "peter", "at": "L3-0.6", "ex": "worry", "s": 0.2, "gaze": [0.2, -0.3] }, { "who": "peter", "at": "L4-0.4", "ex": "smile", "s": 1, "gaze": [-0.5, 0] }, { "who": "john", "at": "L5", "ex": "joy", "s": 1.1 }, { "who": "peter", "at": "L5+0.4", "ex": "joy", "s": 1.1 },
+    { "who": "john", "at": "L5e+1.2", "ex": "worry", "s": 0.2, "gaze": [-0.55, 0.1] }, { "who": "john", "at": "L6-1.8", "ex": "surprise", "s": 0.1, "gaze": [0.1, 0.9], "pitch": 0.16 }, { "who": "john", "at": "L6+0.1", "ex": "smile", "s": 1, "gaze": [-0.1, 0.5], "pitch": 0.08 },
+    { "who": "john", "at": "L7+1.0", "ex": "joy", "s": 1.2, "blush": 0.4 }, { "who": "john", "at": "L8-0.4", "ex": "smile", "s": 1, "gaze": [-0.55, 0], "pitch": 0 }, { "who": "peter", "at": "L6", "ex": "smile", "s": 1.1, "gaze": [-0.5, 0] }, { "who": "peter", "at": "L8e+1.6", "ex": "joy", "s": 1.2 }, { "who": "john", "at": "L8e+2.4", "ex": "joy", "s": 1.1 }
+  ],
+  "shots": [
+    { "at": 0, "note": "Wide. Rain on the window, one cup, one empty chair", "cam": [0, -1190, 0.58], "to": [0, -1170, 0.63], "focus": 1 },
+    { "at": 3.3, "note": "John lifts his eyes to the chair", "cam": [-385, -1110, 1.25], "to": [-380, -1130, 1.38], "focus": 7 },
+    { "at": "L0+1.5", "note": "The empty chair. It begins to turn into a drawing", "cam": [690, -1010, 1.05], "to": [640, -1050, 1.12], "focus": 2 },
+    { "at": "L1-1.3", "note": "MEMORY. Same table, both friends, in pencil", "cam": [0, -1140, 0.72], "to": [0, -1140, 0.76], "focus": 0 },
+    { "at": "L1+0.5", "note": "Peter teasing", "cam": [385, -1110, 1.28], "to": [385, -1115, 1.34], "focus": 0 },
+    { "at": "L2-0.15", "note": "John answers", "cam": [-385, -1115, 1.28], "to": [-385, -1120, 1.36], "focus": 0 },
+    { "at": "L3-0.6", "note": "MEMORY. The street, the first day. Peter arrives, lost", "cam": [250, -900, 0.42], "to": [150, -920, 0.45], "focus": 0 },
+    { "at": "L4-0.15", "note": "Peter introduces himself", "cam": [340, -1370, 1.12], "to": [340, -1380, 1.18], "focus": 0 },
+    { "at": "L5-0.15", "note": "Two strangers, already smiling", "cam": [0, -1180, 0.76], "to": [0, -1190, 0.82], "focus": 0 },
+    { "at": "L5e+1.2", "note": "Colour floods back. The chair is empty", "cam": [0, -1170, 0.62], "to": [0, -1170, 0.65], "focus": 1 },
+    { "at": "L6-2.3", "note": "The phone rings", "cam": [-250, -840, 1.7], "to": [-250, -850, 1.8], "focus": 8 },
+    { "at": "L6-0.7", "note": "John answers", "cam": [-385, -1110, 1.35], "to": [-385, -1130, 1.5], "focus": 7 },
+    { "at": "L8-0.3", "note": "John, close and warm", "cam": [-385, -1140, 1.55], "to": [-385, -1145, 1.65], "focus": 8 },
+    { "at": "L8e+0.5", "note": "Wide. In the empty chair, a pencil Peter appears", "cam": [0, -1130, 0.76], "to": [0, -1150, 0.68], "focus": 2, "ghost": "peter", "ghostFrom": 0.5 }
+  ],
+  "music": [ { "at": 0, "play": 0.25, "tension": 0.35 }, { "at": "L1-1.3", "play": 1, "tension": 0 }, { "at": "L5e+1.0", "play": 0, "tension": 0.4 }, { "at": "L6", "play": 1, "tension": 0 } ]
+}
