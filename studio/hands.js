@@ -51,10 +51,10 @@ const nail = (p, q, k, c, sz) => { const e = q.M[q.M.length - 1], a = q.ang, r =
 const soft4 = (q, r) => { const o = []; q.forEach((b, i) => { const a = q[(i + 3) % 4], d = q[(i + 1) % 4], m = (t, l = hypot(t[0] - b[0], t[1] - b[1])) => [b[0] + (t[0] - b[0]) / l * min(r, l * .48), b[1] + (t[1] - b[1]) / l * min(r, l * .48)], s = m(a), e = m(d); for (let k = 0; k <= 6; k++) { const t = k / 6, u = 1 - t; o.push([u * u * s[0] + 2 * u * t * b[0] + t * t * e[0], u * u * s[1] + 2 * u * t * b[1] + t * t * e[1]]); } }); return o; };
 const phone = (p, c, at, ang, flip, sc, from) => {
   /* Anatomy of the hold: the wrist sits under the far bottom corner, the back of the hand lies on the lower back of the phone,
-     the four fingers fan up across it and curl round the near edge, the thumb runs up the far edge on the screen side. */
+     the four fingers fan up across it and curl round the near edge. The thumb is on the screen side and never shows. */
   const k = c.skin, ln = c.line, u = sc * 1.1, W0 = p.W, a = ang - PI, loc = p.W = ([x, y]) => { x = (x + 22) * flip * u; y = (y + 8) * u; return W0([at[0] + x * cos(a) - y * sin(a), at[1] + x * sin(a) + y * cos(a)]); };
   const lw = 2.3 * sc, out = s => p.stroke(s, lw * 2, ln, 1), edge = (q, f) => q.M.map((m, i) => { const A = q.M[max(0, i - 1)], B = q.M[min(q.M.length - 1, i + 1)], dx = B[0] - A[0], dy = B[1] - A[1], l = hypot(dx, dy) || 1; return [m[0] - dy / l * m[2] * f, m[1] + dx / l * m[2] * f]; });
-  /* thumb, seen past the far edge */ const th = taper([[-27, -34], [-43, -56], [-48, -82], [-45, -104], [-41, -116]], [24, 21, 17.5, 15, 11.5]); out(th.s); p.fill(th.s, k.base); p.clip(th.s, () => { p.stroke(edge(th, .2), 9 * sc, k.shade, 0, .5); p.stroke(edge(th, -.62).slice(8, -8), 2.6 * sc, k.lit, 0, .6); }); { const n = Z('-49,-112 -44,-117 -39,-113 -40,-103 -47,-100'); p.fill(n, k.hi, .55); p.stroke(n, 1.3, c.line2, 1, .6); }
+  /* the thumb is on the screen side, hidden by the phone from here */
   /* phone: dark back, camera, thin edge lit by the screen on his side */
   const body = soft4([[-39, -224], [42, -214], [44, -45], [-37, -53]], 11), side = soft4([[-32, -224], [52, -213], [53, -45], [-30, -53]], 11);
   p.stroke(body, 6 * sc, '#06070c', 1); p.stroke(side, 6 * sc, '#06070c', 1); p.fill(side, p.lin(40, -214, 48, -50, '#e8f4ff', '#9cc6f5')); p.fill(body, p.lin(-38, -220, 40, -50, '#4a5270', '#2b3046', '#1d2132')); p.clip(body, () => p.fill([[-38, -222], [-8, -222], [-38, -150]], '#8e9abf', .28));
