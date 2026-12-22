@@ -45,7 +45,7 @@ S.sets.church = {
   span: [-3300, 3300, -3300, 1000], res: .5, sky(g, w, h) { g.fillStyle = '#0e0a16'; g.fillRect(0, 0, w, h); }, light: { worship: { sky: ['#000'] } },
   layers: [{ par: 1, paint }],
   over: { paint() {}, live(p, t) { mic(p); for (const [x, y, s, o] of FAR) back(p, x, y, s, o, t); } },
-  crowd(p, t) { for (const [x, y, s, o] of CROWD) back(p, x, y, s, o, t); family(p, -800, 690, 1.02, t); },
+  crowd(p, t) { for (const [x, y, s, o] of CROWD) back(p, x, y, s, o, t); family(p, -800, 690 + 620 * (1 - (this.lift ?? 1)), 1.02, t); },
   /* behind the people: the room goes dark and the beams come down, feathered so no edge shows */
   after: false, /* true once the service is over: house lights, no beams, empty instruments */
   live(p, t) { if (this.after) { quiet(p); return; } const g = p.g, f = 1 + .05 * sin(t * 1.7), T = g.getTransform();

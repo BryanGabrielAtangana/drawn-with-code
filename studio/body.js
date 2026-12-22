@@ -64,9 +64,9 @@ S.body = {
       limb(p, a.s, a.e, cu, [o.arm[0], o.arm[1], o.arm[2]], col, { folds: a.live < .3, end: 1, cap: a.near ? 1 : -1 });
       const q = path(a.s, a.e, cu, [o.arm[0], o.arm[1], o.arm[2]]), n = q.L.length - 1; if (o.cuff) { const i = n - 4; const s = [q.L[i], q.L[n], q.R[n], q.R[i]]; p.fill(s, o.cuff[0]); p.stroke(s, 3.4, o.cuff[1], 1); } };
     /* legs */
-    const leg = nr => { const f = foot(ph + (nr ? 0 : .5)), sx = nr ? 112 : 18, hip = [nr ? 104 : 32, 702 + bob], fx = lerp(sx, MID + (nr ? 12 : -8) + f.x, w), fy = lerp(0, f.y, w), r = f.r * w, an = [fx, GROUND - 52 + fy - max(0, -r) * 60], [k, e] = st.sit ? ik(hip, [hip[0] - 285 + (nr ? 0 : 26), GROUND - 52 - SIT], 300, 386, 1) : ik(hip, an, 398, 397, 1), o = c.outfit; return () => {
+    const leg = nr => { const f = foot(ph + (nr ? 0 : .5)), sx = nr ? 112 : 18, hip = [nr ? 104 : 32, 702 + bob], fx = lerp(sx, MID + (nr ? 12 : -8) + f.x, w), fy = lerp(0, f.y, w), r = f.r * w, an = [fx, GROUND - 52 + fy - max(0, -r) * 60], sk = st.sit || 0, [k, e] = sk ? ik(hip, [lerp(an[0], hip[0] - 285 + (nr ? 0 : 26), sk), GROUND - 52 - SIT * sk], lerp(398, 300, sk), lerp(397, 386, sk), 1) : ik(hip, an, 398, 397, 1), o = c.outfit; return () => {
       const col = nr ? o.leg : o.legFar, bt = o.boot; S.shoe(p, c, e, r, nr); limb(p, hip, k, [e[0], e[1] + (bt ? -120 : -2)].map((v, i) => bt ? lerp(k[i], e[i], .72) : v), o.legW, col, { end: 1 }); if (bt) limb(p, [lerp(k[0], e[0], .62), lerp(k[1], e[1], .62)], [lerp(k[0], e[0], .8), lerp(k[1], e[1], .8)], [e[0], e[1] + 6], [o.legW[1] + 6, o.legW[2] + 10, o.legW[2] + 4], nr ? o.boot : o.bootFar, {}); }; };
-    g.save(); g.translate(-MID, -GROUND + (st.sit ? SIT : 0)); p.W = same;
+    g.save(); g.translate(-MID, -GROUND + SIT * (st.sit || 0)); p.W = same;
     if (!far.m.front) drawArm(far); S.head.back(p, c, st.head, F); p.W = same; leg(0)(); leg(1)();
     /* front: 2 puts the far arm over the legs but behind the chest, so it still grows out of its own shoulder; held things sit inside the hand */
     if (c.outfit.held) { p.W = tw; c.outfit.held(p, c); p.W = same; } if (far.m.front === 2) drawArm(far);

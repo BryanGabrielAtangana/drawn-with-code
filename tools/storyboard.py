@@ -4,7 +4,8 @@ import sys, re, json, pathlib, subprocess, runpy, numpy as np, soundfile as sf
 from scipy.signal import butter, lfilter, fftconvolve
 from PIL import Image, ImageDraw, ImageFont
 root = pathlib.Path(__file__).resolve().parent.parent; ep = pathlib.Path(sys.argv[1]); work = pathlib.Path(sys.argv[4]); work.mkdir(exist_ok=True, parents=True)
-SHOTS = runpy.run_path(str(ep / 'board.py'))['SHOTS']; SR = 48000; FPS = 24; W, H = 1920, 1080; rng = np.random.default_rng(7)
+FILM = '--film' in sys.argv  # the film uses shots.py: same words, continuous action, and stops after the sound
+SHOTS = runpy.run_path(str(ep / ('shots.py' if FILM else 'board.py')))['SHOTS']; SR = 48000; FPS = 24; W, H = 1920, 1080; rng = np.random.default_rng(7)
 NAME = {'james': 'James', 'david': 'David', 'mother': 'Mum', 'grandma': 'Woman', 'boy': 'Boy'}; COL = {'james': '#9db8f2', 'david': '#b8d69a', 'mother': '#f7bd6a', 'grandma': '#d5b8f0', 'boy': '#ffd86a'}
 VOICE = {'james': ('am_liam', 1, 1), 'david': ('am_eric', 1, .97), 'mother': ('af_bella', 1.0, 1.0), 'grandma': ('af_sarah', .9, .92), 'boy': ('af_sky', 1.2, .95)}  # voice, pitch, pace
 filt = lambda x, lo=None, hi=None, n=2: lfilter(*butter(n, [lo / (SR / 2), hi / (SR / 2)] if lo and hi else (lo or hi) / (SR / 2), 'band' if lo and hi else 'high' if lo else 'low'), x)
@@ -54,10 +55,11 @@ noise = lambda d: rng.normal(0, 1, int(d * SR)); T = lambda d: np.arange(int(d *
 def thump(f, d, g=30): x = T(d); return np.sin(2 * np.pi * f * x * (1 + .5 * np.exp(-x * 60))) * np.exp(-x * g)
 def bell(f, d=1.2): x = T(d); return sum(np.sin(2 * np.pi * f * m * x) * np.exp(-x * q) * a for m, q, a in ((1, 4, 1), (2.76, 9, .35), (5.4, 16, .12)))
 CLICK = lambda: np.concatenate([thump(120, .16, 34) * .9 + filt(noise(.16), 1500, 6000) * np.exp(-T(.16) * 70) * .3, np.zeros(int(.05 * SR)), filt(noise(.05), 2500, 9000) * np.exp(-T(.05) * 130) * .55])
-last = lambda s: max(q['t1'] for q in SHOTS if q['scene'] == s and not q['black'] or q is None) if s != 1 else next(q['t0'] for q in SHOTS if q['pic'] == 'corridor:4')
+mstart = [q for q in SHOTS if q['pic'] and q['pic'].startswith('metro')]
+last = lambda s: max(q['t1'] for q in SHOTS if q['scene'] == s and not q['black'] or q is None) if s != 1 else mstart[-1]['t1']
 for s in SHOTS:
     for a in s['snd']:
-        kind, at = a[0], a[1]; at = s['t1'] + float(at[3:]) if isinstance(at, str) else s['t0'] + at; d = a[2] if len(a) > 2 else 0; d = last(s['scene']) - at if d == 'scene' else d
+        kind, at = a[0], a[1]; at = s['t1'] + float(at[3:]) if isinstance(at, str) else s['t0'] + at; d = a[2] if len(a) > 2 else 0; d = last(s['scene']) - at if d in ('scene', 'metro') else d; how = a[3] if len(a) > 3 else ''
         if kind == 'worship':
             put(at, choir(d) * env(int(d * SR), 1.2, 2.2), .30, 0, .9); put(at + 1.3, sing(TUNE, d - 1.3, AH, 0, 3, .014) * env(int((d - 1.3) * SR), .2, 2), .23, 0, .8); x = sum(sing([(c[0], 4) for c in CH], d, [(180, 120, 1)], -12, 5, 0) for _ in range(1)); put(at, x * env(len(x), 2, 2), .12)
             for b in np.arange(4 * BEAT, d - 1.5, 2 * BEAT): put(at + b, thump(62, .3, 14), .28); put(at + b + BEAT, sum(np.roll(filt(noise(.12), 900, 5200) * np.exp(-T(.12) * 55), int(rng.uniform(0, 900))) for _ in range(7)) * .3, .1, 0, .7)
@@ -75,7 +77,7 @@ for s in SHOTS:
         if kind == 'ring':
             for i, m in enumerate((76, 79, 83, 79)): put(at + i * .15, bell(hz(m), .5), .10, -.1)
         if kind == 'hangup': put(at, bell(hz(71), .3), .09); put(at + .13, bell(hz(66), .35), .09)
-        if kind in ('hum', 'humfar'): x = sing(TUNE, d, HM, -12, 11, .009) * env(int(d * SR), .25, .03 if kind == 'humfar' or s['pic'] == 'corridor:4' else .5); x = x * np.linspace(.8, .35, len(x)) if kind == 'humfar' else x; put(at, filt(x, hi=700) * 1.2 if kind == 'humfar' else x, .16, .1, .35 if 'corridor' in s['pic'] or kind == 'humfar' else .08)
+        if kind in ('hum', 'humfar'): x = sing(TUNE, d, HM, -12, 11, .009) * env(int(d * SR), .25, .03 if kind == 'humfar' or s['pic'] == 'corridor:4' or how == 'cut' else .5); x = x * np.linspace(.8, .35, len(x)) if kind == 'humfar' else x; put(at, filt(x, hi=700) * 1.2 if kind == 'humfar' else x, .16, .1, .35 if 'corridor' in s['pic'] or kind == 'humfar' else .08)
         if kind == 'hum2': x = sing(HARM[4:], d, OH, -12, 23, .012) * env(int(d * SR), .5, .4); put(at, x, .11, -.25, .1)
         if kind == 'muffled': x = sing(TUNE, d, AH, 0, 3, .014) + .5 * choir(d); put(at, filt(x, hi=420) * env(len(x), .8, .02), .62, -.15, .15)
         if kind == 'steps':
@@ -92,6 +94,15 @@ for s in SHOTS:
         if kind == 'towel': x = filt(noise(.32), 300, 1800) * np.sin(np.pi * T(.32) / .32) ** 2; put(at, x, .16, .25)
         if kind == 'knock':
             for i in range(3): put(at + i * .36, thump(165, .13, 38) + filt(noise(.13), 400, 1900) * np.exp(-T(.13) * 70) * .5, .5, 0, .5)
+        if kind == 'handle': put(at, thump(240, .08, 50) + filt(noise(.08), 1200, 6000) * np.exp(-T(.08) * 60) * .4, .3, 0, .4); x = filt(noise(.8), 300, 1500) * np.sin(np.pi * T(.8) / .8) ** 2 * (.6 + .4 * np.sin(2 * np.pi * 17 * T(.8))); put(at + .15, x, .05, 0, .4)
+        if kind == 'bed': put(at, filt(noise(.5), 150, 900) * np.sin(np.pi * T(.5) / .5) ** 2, .16); put(at + .08, sum(np.sin(2 * np.pi * f * T(.35) * (1 - .1 * T(.35))) for f in (310, 467)) * np.exp(-T(.35) * 11), .03)
+        if kind == 'window': put(at, thump(190, .1, 40), .22); x = filt(noise(1.0), 250, 1300) * np.sin(np.pi * T(1.0)) ** 2; put(at + .1, x, .07); w = filt(noise(3.0), hi=500) * np.sin(np.pi * T(3.0) / 3) ** 1.2; put(at + .5, w, .10)
+        if kind == 'keys':
+            for q in np.sort(rng.uniform(0, .9, 9)): put(at + q, bell(rng.uniform(2300, 4300), .16) * .5, .05, .2, .3)
+        if kind == 'laugh':
+            for who, f0, off, pn in (('james', 178, 0, .15), ('david', 138, .22, -.15)):
+                for i in range(7 if who == 'james' else 8):
+                    L = .12 + .02 * (i % 2); n = int(L * SR); f = f0 * (1.18 - .055 * i) * np.linspace(1.08, .9, n); a = np.sin(np.pi * np.arange(n) / n) ** .8; x = tract(f, AH, i + 3); x = x / np.abs(x).max() * a + filt(noise(L)[:n], 900, 4500) * a * .3; put(at + off + i * .19 + rng.uniform(-.012, .012), x, .17 * (.92 ** i), pn, .12)
         if kind == 'off': put(at, thump(320, .04, 90), .2)
         if kind == 'hope':
             for i, c in enumerate([(50, 57, 66), (47, 54, 62), (43, 55, 59), (45, 57, 64)]):
@@ -99,6 +110,10 @@ for s in SHOTS:
     for who, _, a, _, x in s['said']: put(a, x, .95, {'james': .1, 'david': -.1}.get(who, 0) if s['scene'] == 2 else 0, .22 if s['pic'] and ('corridor' in s['pic'] or 'people' in s['pic']) else .06)
 ir = filt(rng.normal(0, 1, int(1.9 * SR)) * np.exp(-np.arange(int(1.9 * SR)) / SR * 3.4), hi=4200); ir /= np.sqrt((ir ** 2).sum()); r = fftconvolve(wet, ir)[:N]; d2 = int(.013 * SR); mix[:, 0] += r * .55; mix[d2:, 1] += r[:-d2] * .55
 mix = mix[:int(END * SR)]; mix = np.tanh(mix * 1.1); mix *= .87 / np.abs(mix).max(); mix[-int(1.2 * SR):] *= np.linspace(1, 0, int(1.2 * SR))[:, None]; sf.write(work / 'sound.wav', mix, SR)
+if FILM:  # mouth shapes for every line, 30 a second
+    src = (root / 'tools/voices.py').read_text(); ns = dict(np=np, re=re, SR=SR, FPS=30, k=k, film={'language': 'en-us'}); exec(src[src.index('OPEN = '):src.index('t = 0; lines = []')], ns)
+    out = [dict(id=s['id'], scene=s['scene'], t0=round(s['t0'], 3), t1=round(s['t1'], 3), fadeIn=s['fadeIn'], fadeOut=s['fadeOut'], lines=[dict(who=w, show=tx, a=round(a, 3), b=round(b, 3), mouth=ns['mouth'](x, tx)) for w, tx, a, b, x in s['said']]) for s in SHOTS]
+    (ep / 'movie-timing.js').write_text('window.SHOTS = ' + json.dumps(out, ensure_ascii=False) + ';\n'); print('film', round(END, 1), 's,', len(SHOTS), 'shots'); sys.exit()
 # ---- pictures: each speaking shot also needs the speaker's mouth half and fully open
 talks = {}
 for s in SHOTS:

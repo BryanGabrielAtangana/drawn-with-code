@@ -30,6 +30,6 @@ S.sets.room = {
   phone: [350, -820],
   relight(p, t) { const g = p.g, f = 1 + .03 * sin(t * 3.1); g.globalCompositeOperation = 'multiply'; p.fill(R(-6000, -5000, 12000, 8000), '#444b7a'); p.glow(-1500, -900, 1300, 1800, '#1a1c36', .6); g.globalCompositeOperation = 'screen';
     /* the window lays a pale shape across the bed and floor */ p.fill([[970, -1930], [1590, -1930], [1180, 420], [20, 420]], p.lin(1280, -1900, 680, 400, 'rgba(120,150,230,.13)', 'rgba(120,150,230,.05)')); p.glow(1280, -1460, 520, 620, '#5a74c8', .26);
-    if (this.phone) { const [x, y] = this.phone; p.glow(x + 60, y - 240, 620, 640, '#4f8dff', .42 * f); p.glow(x + 130, y - 420, 300, 330, '#9cc4ff', .3 * f); p.glow(x, y + 760, 700, 110, '#3f78e8', .22 * f); } g.globalCompositeOperation = 'source-over'; }
+    if (this.phone) { const [x, y] = this.phone; g.save(); g.globalAlpha = 1; const K = this.glow ?? 1; p.glow(x + 60, y - 240, 620, 640, '#4f8dff', .42 * f * K); p.glow(x + 130, y - 420, 300, 330, '#9cc4ff', .3 * f * K); p.glow(x, y + 760, 700, 110, '#3f78e8', .22 * f * K);  g.restore(); } g.globalCompositeOperation = 'source-over'; }
 };
 })();
