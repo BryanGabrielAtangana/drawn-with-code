@@ -27,8 +27,8 @@ const bass = p => { const L = '#140a10', b = Z('196,508 236,560 232,650 172,694 
   p.fill(b, p.lin(-20, 500, 220, 690, '#c8434a', '#96283a', '#5e1828')); p.ink(b, 5, { closed: 1, c: L }); p.fill(Z('60,580 140,588 168,640 110,662 50,634'), '#efe6da', .9); for (const x of [84, 120]) p.fill([[x, 588], [x + 14, 592], [x + 4, 650], [x - 10, 646]], '#1d1620'); for (let i = 0; i < 4; i++) p.stroke([[168, 640 - i * 6], [-370, 416 - i * 6]], 1.6, '#e8e2ee', 0, .8); };
 Object.assign(S.body.GEST, {
   bass: t => ({ far: { p: [-214 + 14 * sin(t * 1.3), 474 + 7 * sin(t * 1.3)], a: PI * .8, pose: 'fist', front: 1 }, near: { p: [116, 590 + 5 * sin(t * 7.6)], a: PI * .56, pose: 'relaxed', flip: -1 } }),
-  keys: t => ({ far: { p: [-196 + 14 * sin(t * 1.9), 560 + 8 * sin(t * 5.1)], a: .25, pose: 'relaxed', front: 1 }, near: { p: [40 + 18 * sin(t * 1.4), 566 + 8 * sin(t * 5.1 + 2)], a: .2, pose: 'relaxed' } }),
-  drum: t => ({ far: { p: [-176, 470 + 34 * Math.max(0, sin(t * 7.6))], a: PI * .6, pose: 'fist', front: 1 }, near: { p: [262, 480 + 34 * Math.max(0, sin(t * 7.6 + PI))], a: -PI * .6, pose: 'fist' } }),
+  keys: t => ({ far: { p: [-196 + 14 * sin(t * 1.9), 560 + 8 * sin(t * 5.1)], a: .25, pose: 'relaxed', front: 2 }, near: { p: [40 + 18 * sin(t * 1.4), 566 + 8 * sin(t * 5.1 + 2)], a: .2, pose: 'relaxed' } }),
+  drum: t => ({ far: { p: [-176, 470 + 34 * Math.max(0, sin(t * 7.6))], a: PI * .6, pose: 'fist', front: 2 }, near: { p: [262, 480 + 34 * Math.max(0, sin(t * 7.6 + PI))], a: -PI * .6, pose: 'fist' } }),
   lift: t => ({ near: { p: [318 + 8 * sin(t * 1.2), 180], a: PI + .12, pose: 'open', el: 1 } })
 });
 const one = (from, hair, outfit, o = {}) => ({ ...from, name: '', outfit, hair, glasses: false, beard: null, ...o });

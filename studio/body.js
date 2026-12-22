@@ -26,21 +26,7 @@ const limb = (p, a, b, c, wd, col, o = {}) => {
   return { L, R };
 };
 
-/* hands: a palm and five fingers. Outlines first, then fills, so the hand reads as one shape. */
-const HAND = {
-  relaxed: [[-17, .10, 26, -.25, 20], [-6, .06, 30, -.28, 22], [6, .02, 29, -.3, 21], [17, -.02, 25, -.32, 18], [-22, .75, 20, .2, 17]],
-  open: [[-19, .30, 28, .28, 23], [-7, .10, 32, .08, 26], [6, -.08, 31, -.08, 24], [18, -.30, 26, -.30, 20], [-24, 1.05, 23, .85, 21]],
-  fist: [[-17, .1, 15, -2.6, 12], [-6, .06, 17, -2.6, 13], [6, 0, 17, -2.6, 13], [17, -.05, 15, -2.6, 12], [-22, .5, 20, -.9, 17]],
-  thumb: [[-17, .1, 15, -2.6, 12], [-6, .06, 17, -2.6, 13], [6, 0, 17, -2.6, 13], [17, -.05, 15, -2.6, 12], [-22, 1.45, 24, 1.7, 22]]
-};
-const hand = (p, k, at, ang, pose, flip = 1, sc = 1) => {
-  const r = (x, y) => { x *= flip * sc; y *= sc; return [at[0] + x * cos(ang) - y * sin(ang), at[1] + x * sin(ang) + y * cos(ang)]; }, F = HAND[pose].map(([x, a, l, b, m], i) => { const y = i === 4 ? 16 : 46, q = [x - sin(-a) * -l * -1, y + cos(a) * l]; q[0] = x - sin(a) * l; return [r(x, y), r(q[0], q[1]), r(q[0] - sin(b) * m, q[1] + cos(b) * m)]; });
-  const palm = Z('-15,-14 -26,14 -26,44 -10,56 12,56 26,44 24,12 15,-14').map(q => r(q[0], q[1])), wd = i => (i === 4 ? 17 : 15.5) * sc;
-  p.stroke(palm, 6, k.line, 1); F.forEach((f, i) => p.stroke(f, wd(i) + 6.5, k.line)); p.fill(palm, k.skin.base); F.forEach((f, i) => p.stroke(f, wd(i), k.skin.base)); 
-  p.glow(...r(-6, 26), 24 * sc, 24 * sc, k.skin.hi, .35);
-  for (const i of [0, 1, 2]) { const a = F[i], b = F[i + 1], m = (u, v) => [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2]; p.ink([m(a[0], b[0]), m(a[1], b[1])], 2.6, { in: .5, b: .8, c: k.line2 }); }
-};
-
+/* hands live in hands.js */
 /* gestures give a target for one hand. t is time since the gesture started. */
 const REST = { near: { p: [214, 668], a: .1, pose: 'relaxed' }, far: { p: [-78, 662], a: .12, pose: 'relaxed' } };
 const GEST = {
@@ -70,7 +56,9 @@ S.body = {
       const [e1, h] = ik(s, P, 204, 200, -1), [e2] = ik(s, P, 204, 200, 1), e = [lerp(e1[0], e2[0], el), lerp(e1[1], e2[1], el)]; return { s, e, h, A, m, near, live }; };
     const near = arm('near'), far = arm('far');
     const drawArm = a => { const o = c.outfit, col = a.near ? o.sleeve : o.sleeveFar, dx = a.h[0] - a.e[0], dy = a.h[1] - a.e[1], cu = [lerp(a.e[0], a.h[0], .9), lerp(a.e[1], a.h[1], .9)];
-      hand(p, c, a.h, a.A, a.m.pose, a.m.flip || 1, c.handSize || 1);
+      /* a wrist only bends so far: keep the hand within about 50 degrees of the forearm */
+      const fore = atan2(-dx, dy); let bend = a.A - fore; while (bend > PI) bend -= 2 * PI; while (bend < -PI) bend += 2 * PI; const A = fore + clamp(bend, -.85, .85);
+      S.hand(p, c, a.h, A, a.m.pose, a.m.flip || 1, c.handSize || 1, [lerp(a.e[0], a.h[0], .82), lerp(a.e[1], a.h[1], .82)]);
       if (a.m.watch) { const w0 = [lerp(a.e[0], a.h[0], .97), lerp(a.e[1], a.h[1], .97)], l = hypot(dx, dy), n = [-dy / l, dx / l]; p.stroke([[w0[0] - n[0] * 19, w0[1] - n[1] * 19], [w0[0] + n[0] * 19, w0[1] + n[1] * 19]], 14, '#3a1d18'); p.fill(ell(w0[0], w0[1], 15), '#f0c05a'); p.fill(ell(w0[0], w0[1], 11), '#fffdf2'); p.ink(ell(w0[0], w0[1], 15), 2.6, { closed: 1 }); }
       limb(p, a.s, a.e, cu, [o.arm[0], o.arm[1], o.arm[2]], col, { folds: a.live < .3, end: 1, cap: a.near ? 1 : -1 });
       const q = path(a.s, a.e, cu, [o.arm[0], o.arm[1], o.arm[2]]), n = q.L.length - 1; if (o.cuff) { const i = n - 4; const s = [q.L[i], q.L[n], q.R[n], q.R[i]]; p.fill(s, o.cuff[0]); p.stroke(s, 3.4, o.cuff[1], 1); } };
@@ -79,8 +67,10 @@ S.body = {
       const col = nr ? o.leg : o.legFar, bt = o.boot; S.shoe(p, c, e, r, nr); limb(p, hip, k, [e[0], e[1] + (bt ? -120 : -2)].map((v, i) => bt ? lerp(k[i], e[i], .72) : v), o.legW, col, { end: 1 }); if (bt) limb(p, [lerp(k[0], e[0], .62), lerp(k[1], e[1], .62)], [lerp(k[0], e[0], .8), lerp(k[1], e[1], .8)], [e[0], e[1] + 6], [o.legW[1] + 6, o.legW[2] + 10, o.legW[2] + 4], nr ? o.boot : o.bootFar, {}); }; };
     g.save(); g.translate(-MID, -GROUND + (st.sit ? SIT : 0)); p.W = same;
     if (!far.m.front) drawArm(far); S.head.back(p, c, st.head, F); p.W = same; leg(0)(); leg(1)();
+    /* front: 2 puts the far arm over the legs but behind the chest, so it still grows out of its own shoulder; held things sit inside the hand */
+    if (c.outfit.held) { p.W = tw; c.outfit.held(p, c); p.W = same; } if (far.m.front === 2) drawArm(far);
     const tk = Object.assign({}, st, { sway: st.sway + w * sw * .5 }); p.W = tw; c.outfit.torso(p, c, tk, () => { S.head.neck(p, c, sh, tw); p.W = tw; });
-    S.head.front(p, c, st.head, F, sh); p.W = tw; if (c.outfit.over) c.outfit.over(p, c, tk); p.W = same; p.line = c.line; if (far.m.front) drawArm(far); drawArm(near); g.restore();
+    S.head.front(p, c, st.head, F, sh); p.W = tw; if (c.outfit.over) c.outfit.over(p, c, tk); p.W = same; p.line = c.line; if (far.m.front && far.m.front !== 2) drawArm(far); drawArm(near); g.restore();
   }
 };
 S.shoe = (p, c, a, r, near) => { const o = c.outfit, R = s => Z(s).map(([x, y]) => [a[0] + x * cos(r) - y * sin(r), a[1] + x * sin(r) + y * cos(r)]), up = R('34,-28 42,10 44,40! -122,40! -130,16 -100,-4 -56,-12 -32,-30'), so = R('46,34! 46,52! -128,52! -136,38 -126,34!'); p.fill(up, near ? o.shoe[0] : o.shoe[1]); p.clip(up, () => p.shadow(R('-20,6 40,-10 50,60 -120,60 -60,30'), o.shoe[1], o.shoe[1], 4)); p.ink(up, 4.6, { closed: 1, c: o.shoe[3] }); p.fill(so, o.shoe[2]); p.ink(so, 4, { closed: 1, c: o.shoe[3] }); };

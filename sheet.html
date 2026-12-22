@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><title>Cast sheet</title><style>body{margin:0;background:#e9e4da}canvas{display:block}</style><canvas id="c"></canvas>
-<script src="studio/draw.js"></script><script src="studio/head.js"></script><script src="studio/body.js"></script><script src="cast/james.js"></script><script src="cast/david.js"></script><script src="cast/john.js"></script><script src="cast/peter.js"></script><script src="cast/maya.js"></script>
+<script src="studio/draw.js"></script><script src="studio/head.js"></script><script src="studio/hands.js"></script><script src="studio/body.js"></script><script src="cast/james.js"></script><script src="cast/david.js"></script><script src="cast/john.js"></script><script src="cast/peter.js"></script><script src="cast/maya.js"></script>
 <script>
 /* one row per character: poses, then expressions. Used to compare one round of changes with the next. */
 const S=Studio,names=Object.keys(S.cast),cv=document.getElementById('c'),g=cv.getContext('2d');cv.width=2400;cv.height=names.length*900;g.fillStyle='#e9e4da';g.fillRect(0,0,cv.width,cv.height);

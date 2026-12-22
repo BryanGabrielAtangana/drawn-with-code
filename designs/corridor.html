@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><title>The corridor and the door</title><style>body{margin:0;background:#111}canvas{display:block}</style><canvas id="c"></canvas>
-<script src="../studio/draw.js"></script><script src="../studio/head.js"></script><script src="../studio/body.js"></script><script src="../cast/james.js"></script><script src="../cast/david.js"></script><script src="../sets/corridor.js"></script>
+<script src="../studio/draw.js"></script><script src="../studio/head.js"></script><script src="../studio/hands.js"></script><script src="../studio/body.js"></script><script src="../cast/james.js"></script><script src="../cast/david.js"></script><script src="../sets/corridor.js"></script>
 <script>
 const S=Studio,n=+(new URLSearchParams(location.search).get('n')||1),cv=document.getElementById('c'),W=2400,H=1350;cv.width=W;cv.height=H;const g=cv.getContext('2d'),p=new S.Pen(g);
 const shot={1:{set:'corridor',l:'night',cam:[0,-1010,.52]},2:{set:'corridor',l:'evening',cam:[640,-1285,.45]},3:{set:'corridor-open',l:'open',cam:[0,-1010,.52]}}[n],set=S.sets[shot.set],[x,y,z]=shot.cam;
