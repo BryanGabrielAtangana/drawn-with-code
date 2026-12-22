@@ -14,7 +14,7 @@ const path = (a, b, c, wd, n = 14) => {
   return { L, R, M };
 };
 const limb = (p, a, b, c, wd, col, o = {}) => {
-  const { L, R, M } = path(a, b, c, wd), s = [...L, ...[...R].reverse()], dark = L.reduce((t, v, i) => t + v[0] - R[i][0], 0) > 0 ? L : R, sh = dark.map((v, i) => [lerp(M[i][0], v[0], .12), lerp(M[i][1], v[1], .12)]);
+  const { L, R, M } = path(a, b, c, wd), s = [...L, ...[...R].reverse()], dark = L.reduce((t, v, i) => t + v[0] - R[i][0], 0) > 0 ? L : R, sh = dark.map((v, i) => { const k = o.cap ? 1 - .88 * sm(0, 9, i) : .12; return [lerp(M[i][0], v[0], k), lerp(M[i][1], v[1], k)]; });
   let cap = []; if (o.cap) { const r = wd[0] / 2, t = atan2(R[0][1] - a[1], R[0][0] - a[0]), u = atan2(L[0][1] - a[1], L[0][0] - a[0]); let d = u - t; const back = atan2(a[1] - b[1], a[0] - b[0]); while (d < 0) d += 2 * PI; const mid = t + d / 2; if (cos(mid - back) < 0) d -= 2 * PI; for (let i = 1; i < 12; i++) cap.push([a[0] + cos(t + d * i / 12) * r, a[1] + sin(t + d * i / 12) * r]); s.push(...cap); }
   p.fill(s, col[0]); p.clip(s, () => { p.shadow([...dark, ...sh.reverse()], col[1], col[3] || col[1], 6); if (o.dim) p.fill(s, col[1], .55); });
   /* on a tight bend the inner edge folds over itself: keep only the part that is really the outline */

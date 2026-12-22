@@ -32,7 +32,8 @@ const mapper = (h, place) => ({
   flat: e => ([x, y]) => place([x + e * sin(h.yaw), y + e * sin(h.pitch)])
 });
 
-const eye = (p, c, h, F, near) => {
+const eye = (p, c, h0, F, near) => {
+  const h = c.eye.rest ? { ...h0, lid: Math.max(h0.lid, c.eye.rest * (1 - (h0.ex.surprise || 0)) * (1 - (h0.ex.joy || 0))) } : h0;
   const g = near ? 'N' : 'F', wt = [...EX.map(k => (h.ex[k] || 0) * (1 - h.lid)), h.lid], up = mix(LID['up' + g], wt), lo = mix(LID['lo' + g], wt), open = (1 - h.lid) * (1 - (h.ex.joy || 0)), s = up.concat([...lo].reverse());
   const cx = near ? 37 : -89, cy = 8, rx = (near ? 22.5 : 15.5) * (c.eye.size || 1), ry = 27.5 * (c.eye.size || 1), LASH = c.lash || '#1e0a09';
   p.W = F.face(-4); p.soft(up.map(q => [q[0], q[1] - 9]).concat([...up].reverse()), c.eye.shadow || c.skin.shade, .5 * open, 5);
@@ -99,6 +100,7 @@ S.head = {
       p.soft(noseS, k.shade, c.noseSoft ?? .5, 7); p.glow(-50, 20, 8, 46, k.hi, .5, .08); p.shadow(under, k.shade, k.edge, 4, .8);
       const rim = sh.faceL.slice(0, floor(sh.faceL.length * .62)); for (const [w, a] of [[16, .1], [10, .15], [5, .28]]) p.stroke(rim, w, '#ffdcb0', 0, a);
     });
+    if (c.beard) p.clip(sh.face, () => { p.W = F.face(1); c.beard(p, c, h, F); }); p.W = F.face(0);
     p.ink(sh.faceL, 4.2, { in: .1, out: .2, a: .35 });
     eye(p, c, h, F, 0); eye(p, c, h, F, 1);
     const ns = c.nose || 1, N = s => O(s).map(q => [-52 + (q[0] + 52) * ns, 66 + (q[1] - 66) * ns]);
