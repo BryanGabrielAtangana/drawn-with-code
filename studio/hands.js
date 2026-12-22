@@ -1,4 +1,4 @@
-/* hands.js: every hand in the studio comes from here.
+/* hands.js: every hand in the studio comes from here. For a close-up drawn large, set S.hand.thin (about .5) so the lines stay fine.
    Small hands: S.hand(p, cast, wrist, angle, pose, flip, size). The wrist is the origin and the fingers point to +y before turning; the thumb is on the -x side.
    Close-ups: S.grip(p, cast, w, h, screen, sleeve) holds a phone of size w × h centred on 0,0, at true finger-to-phone proportions. */
 (() => {
@@ -23,28 +23,28 @@ const POSE = {
 const PALM = Z('-16,-14 -20,2 -26,24 -25,42 -12,48 8,49 23,42 25,28 22,6 16,-14'), THENAR = Z('-15,0 -26,14 -31,28 -24,36 -8,30 -6,8');
 S.hand = (p, c, at, ang, pose, flip = 1, sc = 1, from) => {
   /* the wrist: one piece of skin that runs from inside the sleeve into the palm, so the hand always belongs to the arm */
-  if (from && pose !== 'phone') { const e = [at[0] - sin(ang) * 20 * sc, at[1] + cos(ang) * 20 * sc], q = taper([from, at, e], [38 * sc, 37 * sc, 40 * sc]); p.stroke(q.s, 7 * sc, c.line, 1); p.fill(q.s, c.skin.base); }
+  if (from && pose !== 'phone') { const e = [at[0] - sin(ang) * 20 * sc, at[1] + cos(ang) * 20 * sc], q = taper([from, at, e], [38 * sc, 37 * sc, 40 * sc]); p.stroke(q.s, 5.2 * sc * (S.hand.thin || 1), c.line, 1); p.fill(q.s, c.skin.base); }
   if (pose === 'phone') return phone(p, c, at, ang, flip, sc, from);
   const k = c.skin, D = POSE[pose] || POSE.relaxed, W0 = p.W, s0 = sc * 1.12, line = c.line, lw = 3.4 / s0; p.W = ([x, y]) => { x *= flip * s0; y *= s0; return W0([at[0] + x * cos(ang) - y * sin(ang), at[1] + x * sin(ang) + y * cos(ang)]); };
-  const w = 2.6 * 2 * sc, out = s => p.stroke(s, w, line, 1), lit = q => p.stroke(q.M.slice(4, -4).map(m => [m[0] - m[2] * .34, m[1]]), 2.4 * sc, k.lit, 0, .5);
+  const T = S.hand.thin || 1, w = 2.6 * 2 * sc * T, out = s => p.stroke(s, w, line, 1), lit = q => p.stroke(q.M.slice(4, -4).map(m => [m[0] - m[2] * .34, m[1]]), 2.4 * sc, k.lit, 0, .5);
   const th = taper(D.th, [15, 18, 14.5, 11]);
   if (D.fold) {
     out(PALM); if (pose === 'thumb') { out(th.s); p.fill(th.s, k.base); } p.fill(PALM, k.base); p.glow(-2, 20, 24, 22, k.lit, .5);
     for (const i of [3, 2, 1, 0]) { const x = [-18, -6, 6.4, 18][i], q = taper([[x, 28], [x, 40], [x - .5, [58, 61, 59, 54][i]]], [12.6, 13.4, 12.2]); out(q.s); p.fill(q.s, k.base); p.clip(q.s, () => { p.fill([[x + 3, 20], [x + 12, 20], [x + 12, 80], [x + 3, 80]], k.shade, .5); p.glow(x - 2, 44, 6, 8, k.hi, .5); }); p.ink(O(`${x - 5},51 ${x},53 ${x + 5},51`), 2, { c: c.line2, al: .7 }); }
-    p.fill(Z('-22,4 -24,30 0,34 22,30 21,4'), k.base); for (const x of [-10.2, 2.4, 14.6]) p.ink(O(`${x},36 ${x},29 ${x * .97},22`), 2.7, { a: 1, in: .01, b: .05, out: .9, c: line }); p.glow(-2, 18, 22, 14, k.lit, .5);
+    p.fill(Z('-22,4 -24,30 0,34 22,30 21,4'), k.base); for (const x of [-10.2, 2.4, 14.6]) p.ink(O(`${x},36 ${x},29 ${x * .97},22`), 2.7 * T, { a: 1, in: .01, b: .05, out: .9, c: line }); p.glow(-2, 18, 22, 14, k.lit, .5);
     if (pose !== 'thumb') { out(th.s); p.fill(th.s, k.base); p.fill(ell(-17, 9, 11, 13), k.base); } lit(th); nail(p, th, k, c, pose === 'thumb' ? 1 : .8);
   } else {
     const F = D.f.map((a, i) => taper(walk(K[i][0] * .92, K[i][1] - 12, [B[i][0] + 12, B[i][1], B[i][2]], a), FW[i])); out(PALM); out(THENAR); out(th.s); for (const i of [3, 2, 1, 0]) out(F[i].s);
-    for (const i of [3, 2, 1, 0]) { const q = F[i]; p.stroke(q.s, w * .62, line, 1); p.fill(q.s, k.base); p.clip(q.s, () => p.stroke(q.M.slice(9).map(m => [m[0] + m[2] * .85, m[1]]), 4.4 * sc, k.shade, 0, .5)); lit({ M: q.M.slice(6) }); if (D.back) { nail(p, q, k, c, .9); const m = q.M[11]; p.ink(O(`${m[0] - 4},${m[1]} ${m[0]},${m[1] + 1.6} ${m[0] + 4},${m[1]}`), 1.7, { c: c.line2, al: .7 }); } else for (const j of [9, 16]) { const m = q.M[j]; p.ink(O(`${m[0] - 4.5},${m[1]} ${m[0]},${m[1] + 1.4} ${m[0] + 4.5},${m[1]}`), 1.6, { c: c.line2, al: .55 }); } }
+    for (const i of [3, 2, 1, 0]) { const q = F[i]; p.stroke(q.s, w * .62, line, 1); p.fill(q.s, k.base); p.clip(q.s, () => p.stroke(q.M.slice(9).map(m => [m[0] + m[2] * .85, m[1]]), 4.4 * sc, k.shade, 0, .5)); lit({ M: q.M.slice(6) }); if (D.back) { nail(p, q, k, c, .9); const m = q.M[11]; p.ink(O(`${m[0] - 4},${m[1]} ${m[0]},${m[1] + 1.6} ${m[0] + 4},${m[1]}`), 1.7 * T, { c: c.line2, al: .7 }); } else for (const j of [9, 16]) { const m = q.M[j]; p.ink(O(`${m[0] - 4.5},${m[1]} ${m[0]},${m[1] + 1.4} ${m[0] + 4.5},${m[1]}`), 1.6 * T, { c: c.line2, al: .55 }); } }
     p.fill(PALM, k.base); p.fill(th.s, k.base); p.fill(THENAR, k.base);
-    const root = i => { const y = [47, 48.5, 47][i], m = F[i].M.reduce((a, b) => Math.abs(b[1] - y) < Math.abs(a[1] - y) ? b : a), x = m[0] + m[2] + .8; p.ink(O(`${x},${y + 2} ${x - .2},${y - 5} ${x * .97},${y - 13}`), 2.7, { a: 1, in: .01, b: .05, out: .9, c: line }); }; p.clip(PALM, () => { p.fill(Z('13,-20 17,10 18,30 20,50 34,50 34,-20'), k.shade, .38); p.glow(-6, 22, 18, 26, k.lit, .6); }); lit(th);
+    const root = i => { const y = [47, 48.5, 47][i], m = F[i].M.reduce((a, b) => Math.abs(b[1] - y) < Math.abs(a[1] - y) ? b : a), x = m[0] + m[2] + .8; p.ink(O(`${x},${y + 2} ${x - .2},${y - 5} ${x * .97},${y - 13}`), 2.7 * T, { a: 1, in: .01, b: .05, out: .9, c: line }); }; p.clip(PALM, () => { p.fill(Z('13,-20 17,10 18,30 20,50 34,50 34,-20'), k.shade, .38); p.glow(-6, 22, 18, 26, k.lit, .6); }); lit(th);
     if (D.palm) { p.glow(-22, 18, 12, 18, k.hi, .45); p.ink(O('-25,34 -10,31 -3,16 -4,-2'), 2.4, { c: c.line2, al: .8 }); p.ink(O('-22,37 -4,34 14,36 22,30'), 2, { c: c.line2, al: .65 }); } else { nail(p, th, k, c, .9); for (const i of [0, 1, 2]) root(i); }
     if (D.palm) for (const i of [0, 1, 2]) root(i);
   }
   p.W = W0;
 };
 /* a nail near the tip, seen from the back of the hand */
-const nail = (p, q, k, c, sz) => { const e = q.M[q.M.length - 1], a = q.ang, r = e[2] * .62 * sz, n = Array.from({ length: 20 }, (_, i) => { const t = i / 20 * 2 * PI, x = cos(t) * r * 1.15, y = sin(t) * r * .82; return [e[0] + cos(a) * (x + 1) - sin(a) * y, e[1] + sin(a) * (x + 1) + cos(a) * y]; }); p.fill(n, S.mixc ? k.hi : k.hi, .6); p.stroke(n, 1.3, c.line2, 1, .6); };
+const nail = (p, q, k, c, sz) => { const e = q.M[q.M.length - 1], a = q.ang, r = e[2] * .62 * sz, n = Array.from({ length: 20 }, (_, i) => { const t = i / 20 * 2 * PI, x = cos(t) * r * 1.15, y = sin(t) * r * .82; return [e[0] + cos(a) * (x + 1) - sin(a) * y, e[1] + sin(a) * (x + 1) + cos(a) * y]; }); p.fill(n, S.mixc ? k.hi : k.hi, .6); p.stroke(n, 1.3 * (S.hand.thin || 1), c.line2, 1, .6); };
 
 /* holding a phone, seen from outside: the back of the phone, four fingers wrapped across it, the thumb coming round the other edge.
    Drawn upright with the wrist at 0,0 and the phone above it. */
@@ -77,7 +77,7 @@ const phone = (p, c, at, ang, flip, sc, from) => {
 };
 
 /* ---- close-up grip: right hand holding a phone, seen by the person holding it ---- */
-S.grip = (p, c, w, h, screen, sleeve = ['#2b2f3d', '#090a10', '#f3eee6']) => {
+S.grip = (p, c, w, h, screen, sleeve = ['#2b2f3d', '#090a10', '#f3eee6'], press) => {
   const k = c.skin, u = w / 660, W0 = p.W, R = w / 2 / u, ln = c.line; p.W = ([x, y]) => W0([x * u, y * u]);
   const wrist = Z('-150,660 -150,860 -150,1140! 300,1140! 306,960 350,780 300,620'), palm = Z('-300,70 -372,150 -384,300 -376,450 -352,580 -300,690 -214,810 -60,900 200,890 352,800 440,660 470,500 440,360 330,260 0,120');
   p.stroke(wrist, 18, ln, 1); p.stroke(palm, 18, ln, 1); p.fill(wrist, k.base); p.fill(palm, k.base); p.clip(palm, () => { p.glow(-10, 640, 380, 90, k.deep, .6); p.glow(-352, 330, 60, 300, k.deep, .45); p.soft(Z('470,400 440,560 420,680 330,800 180,900 480,920 560,500'), k.shade, .55, 24); p.glow(-180, 760, 110, 70, k.lit, .35); p.ink(O('250,640 214,720 176,800 164,880'), 8, { c: c.line2, al: .7 }); p.ink(O('-330,600 -210,664 -70,690'), 6, { c: c.line2, al: .55 }); });
@@ -89,6 +89,11 @@ S.grip = (p, c, w, h, screen, sleeve = ['#2b2f3d', '#090a10', '#f3eee6']) => {
     const f = m('-30,-60 -66,-44 -84,-6 -74,36 -40,62 20,60 72,52 104,26 108,-6 92,-38 52,-56 8,-62'), sh = m('10,72 80,70 124,34 128,-4 100,-46 60,-20 20,20'); p.soft(sh, '#050308', .4, 14); p.stroke(f, 15, ln, 1); p.fill(f, p.lin(-R - 70, y - 50, -R + 60, y + 60, k.lit, k.base, k.low));
     p.clip(f, () => { p.fill(m('-90,70 -60,34 10,34 80,32 120,0 130,80'), k.shade, .55); p.glow(-R - 20, y - 30, 60, 22, k.hi, .4); }); p.ink(m('-34,-46 -24,-4 -34,40').slice(0, 26), 6, { c: c.line2, al: .75 }); p.ink(m('-14,-44 -5,-6 -13,34').slice(0, 26), 4.5, { c: c.line2, al: .5 });
     const n = m('38,-38 72,-34 94,-16 96,8 78,26 40,28 30,8 30,-20'); p.fill(n, p.lin(-R + 30, y - 30, -R + 100, y + 30, '#d9a283', '#b1735a')); p.stroke(n, 4.5, c.line2, 1, .8); p.stroke(m('46,-26 70,-24 82,-14').slice(2, 16), 6, '#fff3e6', 0, .6); }
+  /* press: the thumb leaves the edge and comes down over a point on the screen */
+  if (press) { const [tx, ty] = press, q = taper([[452, 700], [436, 560], [372, 430], [tx + 108, ty + 96], [tx + 44, ty + 40]], [176, 164, 140, 118, 92]), M = q.M, e = M[M.length - 1], a = q.ang, sh = q.s.map(v => [v[0] - 26, v[1] + 34]);
+    p.soft(sh, '#020308', .5, 22); p.stroke(q.s, 15, ln, 1); p.fill(q.s, p.lin(tx, ty, 470, 640, k.base, k.base, k.low)); p.clip(q.s, () => { p.stroke(M.map((m, i) => { const A = M[max(0, i - 1)], B = M[min(M.length - 1, i + 1)], l = hypot(B[0] - A[0], B[1] - A[1]) || 1; return [m[0] - (B[1] - A[1]) / l * m[2] * -.9, m[1] + (B[0] - A[0]) / l * m[2] * -.9]; }), 60, k.shade, 0, .6); p.glow(e[0] - 20, e[1] - 16, 90, 70, '#9cc4ff', .5); });
+    p.soft(Z('352,600 340,700 380,760 440,700 452,620'), k.base, 1, 18); const rot = ([x, y]) => [e[0] + x * cos(a) - y * sin(a), e[1] + x * sin(a) + y * cos(a)], n = Z('-74,-30 -40,-37 -6,-33 14,-16 16,8 0,26 -36,32 -72,27').map(rot); p.fill(n, p.lin(e[0] - 60, e[1] - 40, e[0] + 20, e[1] + 30, '#e0ad90', '#b97f66')); p.stroke(n, 4.5, c.line2, 1, .8); p.stroke(O('-64,-20 -40,-27 -12,-23').map(rot), 6, '#fff3e6', 0, .6);
+    for (const j of [15, 16.6, 24]) { const m = M[Math.round(j)], d = M[Math.round(j) + 1], l = hypot(d[0] - m[0], d[1] - m[1]), x = (d[1] - m[1]) / l, y = -(d[0] - m[0]) / l; p.ink([[m[0] + x * m[2] * .8, m[1] + y * m[2] * .8], [m[0] + x * m[2] * .2 - y * 6, m[1] + y * m[2] * .2 + x * 6], [m[0] - x * m[2] * .3, m[1] - y * m[2] * .3]], 6, { c: c.line2, al: .65 }); } p.W = W0; return; }
   /* the thumb rises from its muscle and lies along the other edge */
   const T = Z('452,640 474,520 456,400 418,290 380,200 348,140 312,118 278,128 262,164 270,218 298,290 322,380 332,480 334,580 330,680 390,760'), o = O('440,664 470,560 468,450 440,350 404,254 374,184 344,134 310,116 276,130 262,166 272,224 300,296 324,384 334,484 336,590');
   p.soft(Z('300,560 306,390 262,270 236,170 262,110 300,220 340,400'), '#050308', .4, 16); p.stroke(o, 24, ln, 0); p.fill(T, p.lin(270, 160, 440, 460, k.lit, k.base, k.base)); p.clip(T, () => { p.soft(Z('440,100 386,170 424,280 452,400 452,540 430,680 400,800 560,800 560,100'), k.shade, .6, 14); p.glow(318, 280, 34, 120, k.hi, .4, -.3); });
