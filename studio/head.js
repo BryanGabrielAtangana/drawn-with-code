@@ -71,7 +71,7 @@ const mouth = (p, c, h, F) => {
   }
   p.ink(up, 3.4, { in: .14, out: .22, a: .35, b: .35, c: c.line });
   const q = up[n]; if (m.r < .5) p.ink([[q[0] - 1, q[1] - 5], [q[0] + 5, q[1] + 1], [q[0] + 4, q[1] + 8]], 2.4, { c: c.line2, al: clamp(1 - m.r * 2, .02, 1) });
-  const y = bot[18][1]; p.soft(Z(`-60,${y + 5} -46,${y + 8} -28,${y + 4} -46,${y + 11}`), c.skin.shade, .5, 4);
+  const y = bot[18][1]; p.soft(Z(`-60,${y + 5} -46,${y + 8} -28,${y + 4} -46,${y + 11}`), c.skin.shade, .5 * clamp(1.3 - m.o * 1.5, .001, 1), 4);
 };
 
 const lens = (cx, cy, a, b) => Array.from({ length: 64 }, (_, i) => { const t = i / 64 * 2 * PI, c = cos(t), s = sin(t); return [cx + Math.sign(c) * abs(c) ** (s < 0 ? .8 : .95) * a * (s > 0 ? 1 - .1 * s : 1), cy + Math.sign(s) * abs(s) ** (s < 0 ? .62 : .92) * b]; });
