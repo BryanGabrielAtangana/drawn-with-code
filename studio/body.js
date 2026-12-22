@@ -2,7 +2,7 @@
    Body space shares the head's units. The ground is at y = 1545 and the middle of the stance at x = 66. */
 (() => {
 const S = window.Studio, { O, Z, ell, ik, sm, lerp, clamp, same } = S, { sin, cos, PI, min, max, hypot, atan2 } = Math;
-const GROUND = 1545, MID = 66, STRIDE = 150, CYCLE = 545;
+const GROUND = 1545, MID = 66, STRIDE = 150, SIT = 410, CYCLE = 545;
 
 /* one bent limb: a → b → c with widths, a shadow on the side away from the light, and ink on both edges */
 const path = (a, b, c, wd, n = 14) => {
@@ -57,7 +57,7 @@ const GEST = {
 const foot = u => { u = ((u % 1) + 1) % 1; if (u < .55) { const k = u / .55; return { x: lerp(-STRIDE, STRIDE, k), y: 0, r: k < .14 ? .3 * (1 - k / .14) : -.5 * sm(.72, 1, k) }; } const k = (u - .55) / .45; return { x: lerp(STRIDE, -STRIDE, k * k * (3 - 2 * k)), y: -78 * sin(PI * k) ** 1.1, r: lerp(-.5, .3, sm(0, .8, k)) }; };
 
 S.body = {
-  GROUND, MID, CYCLE, GEST,
+  GROUND, MID, SIT, CYCLE, GEST,
   draw(p, c, sh, st) {
     const g = p.g, w = st.walk, ph = st.phase, bob = w * (-10 - 12 * cos(ph * 4 * PI + .5)) + st.breath * 2, lean = st.lean - w * .035;
     /* torso bends about the hips */
@@ -75,9 +75,9 @@ S.body = {
       limb(p, a.s, a.e, cu, [o.arm[0], o.arm[1], o.arm[2]], col, { folds: a.live < .3, end: 1, cap: a.near ? 1 : -1 });
       const q = path(a.s, a.e, cu, [o.arm[0], o.arm[1], o.arm[2]]), n = q.L.length - 1; if (o.cuff) { const i = n - 4; const s = [q.L[i], q.L[n], q.R[n], q.R[i]]; p.fill(s, o.cuff[0]); p.stroke(s, 3.4, o.cuff[1], 1); } };
     /* legs */
-    const leg = nr => { const f = foot(ph + (nr ? 0 : .5)), sx = nr ? 112 : 18, hip = [nr ? 104 : 32, 702 + bob], fx = lerp(sx, MID + (nr ? 12 : -8) + f.x, w), fy = lerp(0, f.y, w), r = f.r * w, an = [fx, GROUND - 52 + fy - max(0, -r) * 60], [k, e] = ik(hip, an, 398, 397, 1), o = c.outfit; return () => {
+    const leg = nr => { const f = foot(ph + (nr ? 0 : .5)), sx = nr ? 112 : 18, hip = [nr ? 104 : 32, 702 + bob], fx = lerp(sx, MID + (nr ? 12 : -8) + f.x, w), fy = lerp(0, f.y, w), r = f.r * w, an = [fx, GROUND - 52 + fy - max(0, -r) * 60], [k, e] = st.sit ? ik(hip, [hip[0] - 285 + (nr ? 0 : 26), GROUND - 52 - SIT], 300, 386, 1) : ik(hip, an, 398, 397, 1), o = c.outfit; return () => {
       const col = nr ? o.leg : o.legFar, bt = o.boot; S.shoe(p, c, e, r, nr); limb(p, hip, k, [e[0], e[1] + (bt ? -120 : -2)].map((v, i) => bt ? lerp(k[i], e[i], .72) : v), o.legW, col, { end: 1 }); if (bt) limb(p, [lerp(k[0], e[0], .62), lerp(k[1], e[1], .62)], [lerp(k[0], e[0], .8), lerp(k[1], e[1], .8)], [e[0], e[1] + 6], [o.legW[1] + 6, o.legW[2] + 10, o.legW[2] + 4], nr ? o.boot : o.bootFar, {}); }; };
-    g.save(); g.translate(-MID, -GROUND); p.W = same;
+    g.save(); g.translate(-MID, -GROUND + (st.sit ? SIT : 0)); p.W = same;
     if (!far.m.front) drawArm(far); S.head.back(p, c, st.head, F); p.W = same; leg(0)(); leg(1)();
     const tk = Object.assign({}, st, { sway: st.sway + w * sw * .5 }); p.W = tw; c.outfit.torso(p, c, tk, () => { S.head.neck(p, c, sh, tw); p.W = tw; });
     S.head.front(p, c, st.head, F, sh); p.W = tw; if (c.outfit.over) c.outfit.over(p, c, tk); p.W = same; p.line = c.line; if (far.m.front) drawArm(far); drawArm(near); g.restore();

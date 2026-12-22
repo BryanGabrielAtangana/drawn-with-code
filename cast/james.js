@@ -46,4 +46,10 @@ S.cast.james.outfits = { stage: {
     for (const q of [lF, lN]) { p.fill(q, p.lin(0, 210, 70, 340, '#ffffff', '#ded6de')); p.ink(q, 3.8, { closed: 1, c: WL }); }
   }
 } };
+/* Sunday evening: a dark coat over the white. The shine is covered. */
+const D = ['#2b2f3d', '#1a1d28', '#090a10', '#6a6a86'], DL = '#090a10', st = S.cast.james.outfits.stage;
+const cL = Z('0,222! -40,246 -74,288 -76,420 -70,560 -82,770! -40,792 8,786! 14,560 6,420 -4,310!'), cR = Z('142,220! 186,250 218,292 204,420 192,560 208,770! 170,792 118,786! 122,560 130,420 140,310!'), dF = Z('-30,280 -40,420 -30,560 -34,790 14,790 14,560 6,420 0,300'), dN = Z('160,240 170,400 160,560 168,790 240,790 240,300 200,240'), pF = Z('4,214 -36,238 -46,322 -30,340! -34,362! 14,440! 16,340 10,268'), pN = Z('138,210 180,236 190,322 170,340! 172,362! 122,444! 120,340 130,262');
+S.cast.james.outfits.coat = { ...st, sleeve: D, sleeveFar: ['#232633', '#151720', DL], arm: [98, 86, 74], cuff: ['#f3eee6', DL],
+  torso(p, c, s, neck) { st.torso(p, c, s, neck); for (const [q, d] of [[cL, dF], [cR, dN]]) { p.fill(q, p.lin(-70, 240, 210, 780, '#3b4053', D[0], '#22252f')); p.clip(q, () => p.shadow(d, D[1], D[3], 8, .85)); p.ink(q, 5, { closed: 1, c: DL }); } for (const q of [pF, pN]) { p.fill(q, p.lin(0, 210, 60, 440, '#434960', '#2a2e3c')); p.ink(q, 4, { closed: 1, c: DL }); } for (const y of [500, 600, 700]) { p.fill(ell(142, y, 9), '#11131b'); p.stroke(ell(142, y, 9), 2, '#5a5f78', 1); } p.ink(O('150,620 176,612 196,616'), 3.6, { c: DL }); p.ink(O('-66,620 -44,614 -16,622'), 3.4, { c: DL }); }
+};
 })();
