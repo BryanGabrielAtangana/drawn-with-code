@@ -1,5 +1,6 @@
 """The Locked Door, scenes 1 to 3: the film. Same words as board.py (Bryan's script); here every shot is continuous action (see shots.js).
 shot(scene, id, seconds before the first line, seconds after the last, lines, sounds, fade in, fade out)"""
+import runpy, pathlib
 SHOTS = []
 def shot(sc, id, pre, post=0, lines=(), snd=(), fi=0, fo=0): SHOTS.append(dict(scene=sc, id=id, pic=id, pre=pre, post=post, lines=lines, snd=snd, black=id.startswith('black'), fadeIn=fi, fadeOut=fo))
 shot(1, 'black', 3.6, snd=[('worship', 0, 19.6)])
@@ -15,25 +16,15 @@ shot(1, 'metro:mother', .9, .4, [('mother', 'I showed your video to the whole fa
 shot(1, 'metro:james', .45, .9, [('james', "Yes, Mum. Everything's good.", {})])
 shot(1, 'metro:window', 5.6, snd=[('hangup', .5)], fo=.5)
 shot(1, 'corridor:enter', 10.0, snd=[('hum', .2, 7.62, 'cut'), ('steps', .1, 3.9), ('handle', 4.25), ('steps', 5.2, 1.4), ('click', 7.8)], fi=.5)
-shot(1, 'room:sit', 5.4, snd=[('drone', 0, 27), ('bed', 1.9)], fi=.4)
+shot(1, 'room:sit', 5.4, snd=[('bed', 1.9)], fi=.4)
 shot(1, 'room:drawer', 5.0, snd=[('drawer', .25)])
 shot(1, 'room:light', 4.2, snd=[('unlock', .7)])
 shot(1, 'room:warning', 5.0)
 shot(1, 'room:bible', 3.8, snd=[('thud', 2.05)])
 shot(1, 'room:press', 2.6, snd=[('tap', 1.35)])
 shot(1, 'corridor:blue', 6.0, fo=.5)
-shot(1, 'black:title', 4.6, snd=[('low', .1)])
-shot(2, 'kitchen:enter', 4.9, .35, [('james', 'Is it... supposed to be black?', dict(speed=.95)), ('david', "It's a recipe from home.", dict(gap=.55)), ('james', 'Which home?', dict(gap=.5))], [('room', 0, 'scene'), ('hum', 0, 3.3, 'james'), ('steps', .2, 3.2)] + [('towel', .3 + i * .62) for i in range(8)] + [('sizzle', 0, 5)], fi=.6)
-shot(2, 'kitchen:laugh', 3.0, snd=[('laugh', .1)])
-shot(2, 'kitchen:window', 4.0, snd=[('window', 1.5), ('steps', .1, 1.0)])
-shot(2, 'kitchen:sing', 8.0, snd=[('hum', .2, 7.8, 'james'), ('hum2', 3.2, 4.6, 'david'), ('sizzle', 0, 8)])
-shot(2, 'kitchen:turn', .95, .4, [('james', 'You know that song?', {})])
-shot(2, 'kitchen:hand', .4, .6, [('david', 'We sing it in my group. Badly.', {}), ('david', 'David. Room two fourteen.', dict(gap=.55, show='David. Room 214.')), ('james', 'James. Two ten. I lead worship at my church.', dict(gap=.6, show='James. 210. I lead worship at my church.')), ('david', 'Nice. And how are you doing?', dict(gap=.65, speed=.92))])
-shot(2, 'kitchen:good', 2.6, 1.8, [('james', 'Good. Really good.', dict(speed=.92))])
-shot(2, 'kitchen:rice', 1.7, .4, [('david', 'Rice?', {})])
-shot(2, 'kitchen:never', .55, 1.3, [('james', 'Never!', dict(show='Never.'))], [('laugh', .9)])
-shot(2, 'kitchen:leave', 5.4, snd=[('hum', 0, 5.4, 'cut'), ('steps', .2, 5)])
-shot(2, 'kitchen:listen', 7.2, snd=[('humfar', 0, 4.0, 'james'), ('clickfar', 4.05)], fo=.6)
+shot(1, 'black:title', 5.0, snd=[('hope', .4, 4.5)])
+SHOTS += runpy.run_path(str(pathlib.Path(__file__).with_name('talk.py')))['SHOTS']   # Scene 2, the kitchen
 shot(3, 'corridor:david', 6.2, snd=[('steps', .1, 4.6), ('muffled', 2.8, 8.2)], fi=.5)
 shot(3, 'corridor:listen', 6.6)
 shot(3, 'corridor:strip', 3.0)
