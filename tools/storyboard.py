@@ -1,11 +1,13 @@
 """Turns an episode's board.py into a storyboard film with voices, a rough soundtrack and captions, plus a one-page picture of every shot.
 usage: python tools/storyboard.py episodes/03-the-locked-door MODEL.onnx VOICES.bin WORK_DIR"""
-import sys, re, json, pathlib, subprocess, runpy, numpy as np, soundfile as sf
+import os, sys, re, json, pathlib, subprocess, runpy, numpy as np, soundfile as sf
 from scipy.signal import butter, lfilter, fftconvolve
 from PIL import Image, ImageDraw, ImageFont
 root = pathlib.Path(__file__).resolve().parent.parent; ep = pathlib.Path(sys.argv[1]); work = pathlib.Path(sys.argv[4]); work.mkdir(exist_ok=True, parents=True)
 FILM = '--film' in sys.argv  # the film uses shots.py: same words, continuous action, and stops after the sound
-SHOTS = runpy.run_path(str(ep / ('shots.py' if FILM else 'board.py')))['SHOTS']; SR = 48000; FPS = 24; W, H = 1920, 1080; rng = np.random.default_rng(7)
+LIST = next((a[7:] for a in sys.argv if a.startswith('--list=')), 'shots' if FILM else 'board')  # --list=talk uses talk.py and writes talk-timing.js
+REC = os.environ.get('RECORDINGS')  # a folder of real recordings, named who_the_words.wav; used in place of the test voice
+SHOTS = runpy.run_path(str(ep / (LIST + '.py')))['SHOTS']; SR = 48000; FPS = 24; W, H = 1920, 1080; rng = np.random.default_rng(7)
 NAME = {'james': 'James', 'david': 'David', 'mother': 'Mum', 'grandma': 'Woman', 'boy': 'Boy'}; COL = {'james': '#9db8f2', 'david': '#b8d69a', 'mother': '#f7bd6a', 'grandma': '#d5b8f0', 'boy': '#ffd86a'}
 VOICE = {'james': ('am_liam', 1, 1), 'david': ('am_eric', 1, .97), 'mother': ('af_bella', 1.0, 1.0), 'grandma': ('af_sarah', .9, .92), 'boy': ('af_sky', 1.2, .95)}  # voice, pitch, pace
 filt = lambda x, lo=None, hi=None, n=2: lfilter(*butter(n, [lo / (SR / 2), hi / (SR / 2)] if lo and hi else (lo or hi) / (SR / 2), 'band' if lo and hi else 'high' if lo else 'low'), x)
@@ -13,6 +15,11 @@ filt = lambda x, lo=None, hi=None, n=2: lfilter(*butter(n, [lo / (SR / 2), hi / 
 from kokoro_onnx import Kokoro
 k = Kokoro(sys.argv[2], sys.argv[3]); up = lambda a, r: np.interp(np.arange(0, len(a) - 1, r), np.arange(len(a)), a)
 def say(who, text, o):
+    rec = pathlib.Path(REC or '.') / (who + '_' + re.sub(r'\W+', '_', text.lower()).strip('_') + '.wav')
+    if REC and rec.exists():  # kept natural: only trimmed, and set to the same loudness as the others
+        a, r = sf.read(rec); a = a if a.ndim == 1 else a.mean(1); a = np.interp(np.arange(0, len(a) - 1, r / SR), np.arange(len(a)), a) if r != SR else a
+        q = np.where(np.abs(a) > .008)[0]; a = a[max(0, q[0] - 1200):q[-1] + 2400].copy(); a[-1200:] *= np.linspace(1, 0, 1200); loud = np.abs(a) > .02; a *= .13 / np.sqrt(np.mean(a[loud] ** 2)); print('recording', rec.name, round(len(a) / SR, 2)); return np.tanh(a / .8) * .8
+    if REC: print('NO RECORDING', rec.name)
     f = work / ('v_' + re.sub(r'\W+', '_', who + text + str(o.get('speed', 1))) + '.wav')
     if not f.exists():
         v, pitch, pace = VOICE[who]; a, _ = k.create(text, voice=v, speed=o.get('speed', 1) * pace / pitch, lang='en-us'); a = np.asarray(a, float); q = np.where(np.abs(a) > .012)[0]; a = a[max(0, q[0] - 400):q[-1] + 1800]; sf.write(f, up(a, 24000 * pitch / SR), SR)
@@ -113,7 +120,7 @@ mix = mix[:int(END * SR)]; mix = np.tanh(mix * 1.1); mix *= .87 / np.abs(mix).ma
 if FILM:  # mouth shapes for every line, 30 a second
     src = (root / 'tools/voices.py').read_text(); ns = dict(np=np, re=re, SR=SR, FPS=30, k=k, film={'language': 'en-us'}); exec(src[src.index('OPEN = '):src.index('t = 0; lines = []')], ns)
     out = [dict(id=s['id'], scene=s['scene'], t0=round(s['t0'], 3), t1=round(s['t1'], 3), fadeIn=s['fadeIn'], fadeOut=s['fadeOut'], lines=[dict(who=w, show=tx, a=round(a, 3), b=round(b, 3), mouth=ns['mouth'](x, tx)) for w, tx, a, b, x in s['said']]) for s in SHOTS]
-    (ep / 'movie-timing.js').write_text('window.SHOTS = ' + json.dumps(out, ensure_ascii=False) + ';\n'); print('film', round(END, 1), 's,', len(SHOTS), 'shots'); sys.exit()
+    (ep / ('movie-timing.js' if LIST == 'shots' else LIST + '-timing.js')).write_text('window.SHOTS = ' + json.dumps(out, ensure_ascii=False) + ';\n'); print('film', round(END, 1), 's,', len(SHOTS), 'shots'); sys.exit()
 # ---- pictures: each speaking shot also needs the speaker's mouth half and fully open
 talks = {}
 for s in SHOTS:
