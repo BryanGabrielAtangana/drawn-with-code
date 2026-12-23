@@ -7,7 +7,7 @@ root = pathlib.Path(__file__).resolve().parent.parent; ep = pathlib.Path(sys.arg
 FILM = '--film' in sys.argv  # the film uses shots.py: same words, continuous action, and stops after the sound
 LIST = next((a[7:] for a in sys.argv if a.startswith('--list=')), 'shots' if FILM else 'board')  # --list=talk uses talk.py and writes talk-timing.js
 REC = os.environ.get('RECORDINGS')  # a folder of real recordings, named who_the_words.wav; used in place of the test voice
-SHOTS = runpy.run_path(str(ep / (LIST + '.py')))['SHOTS']; SR = 48000; FPS = 24; W, H = 1920, 1080; rng = np.random.default_rng(7)
+EP = runpy.run_path(str(ep / (LIST + '.py'))); SHOTS = EP['SHOTS']; ROOM = EP.get('ROOM'); SR = 48000; FPS = 24; W, H = 1920, 1080; rng = np.random.default_rng(7)
 NAME = {'james': 'James', 'david': 'David', 'mother': 'Mum', 'grandma': 'Woman', 'boy': 'Boy'}; COL = {'james': '#9db8f2', 'david': '#b8d69a', 'mother': '#f7bd6a', 'grandma': '#d5b8f0', 'boy': '#ffd86a'}
 VOICE = {'james': ('am_liam', 1, 1), 'david': ('am_eric', 1, .97), 'mother': ('af_bella', 1.0, 1.0), 'grandma': ('af_sarah', .9, .92), 'boy': ('af_sky', 1.2, .95)}  # voice, pitch, pace
 filt = lambda x, lo=None, hi=None, n=2: lfilter(*butter(n, [lo / (SR / 2), hi / (SR / 2)] if lo and hi else (lo or hi) / (SR / 2), 'band' if lo and hi else 'high' if lo else 'low'), x)
@@ -66,6 +66,16 @@ mstart = [q for q in SHOTS if q['pic'] and q['pic'].startswith('metro')]
 last = lambda s: max(q['t1'] for q in SHOTS if q['scene'] == s and not q['black'] or q is None) if s != 1 else mstart[-1]['t1']
 for s in SHOTS:
     for a in s['snd']:
+        if a[0] == 'real':  # ('real', when, file, loudness, left-right, {speed, who}): a recorded sound; 'L0+.1' = just after line 0 ends
+            _, at, f, g, *rest = a; pn = rest[0] if rest else 0; o = rest[1] if len(rest) > 1 else {}; m = re.match(r'L(\d+)([+-].+)$', at) if isinstance(at, str) else None; at = s['said'][int(m[1])][3] + float(m[2]) if m else s['t0'] + at
+            x, _r = sf.read(root / 'sounds' / (f + '.wav')); x = up(x, o.get('speed', 1)); d = o.get('loop')
+            if d:
+                q = int(.5 * SR); y = np.zeros(int(d * SR) + len(x)); i = 0; w = np.ones(len(x)); w[:q] = np.linspace(0, 1, q) ** .5; w[-q:] = np.linspace(1, 0, q) ** .5
+                while i < d * SR: y[i:i + len(x)] += x * w; i += len(x) - q
+                x = y[:int(d * SR)] * env(int(d * SR), .3, 1)
+            put(at, x, g, pn, .2)
+            if o.get('who'): h = SR // 30; e = np.array([np.sqrt(np.mean(x[i:i + h] ** 2)) for i in range(0, len(x), h)]); s.setdefault('laughs', []).append(dict(who=o['who'], a=round(at, 3), env=np.round(e / e.max(), 2).tolist()))
+            continue
         kind, at = a[0], a[1]; at = s['t1'] + float(at[3:]) if isinstance(at, str) else s['t0'] + at; d = a[2] if len(a) > 2 else 0; d = last(s['scene']) - at if d in ('scene', 'metro') else d; how = a[3] if len(a) > 3 else ''
         if kind == 'worship':
             put(at, choir(d) * env(int(d * SR), 1.2, 2.2), .30, 0, .9); put(at + 1.3, sing(TUNE, d - 1.3, AH, 0, 3, .014) * env(int((d - 1.3) * SR), .2, 2), .23, 0, .8); x = sum(sing([(c[0], 4) for c in CH], d, [(180, 120, 1)], -12, 5, 0) for _ in range(1)); put(at, x * env(len(x), 2, 2), .12)
@@ -114,12 +124,14 @@ for s in SHOTS:
         if kind == 'hope':
             for i, c in enumerate([(50, 57, 66), (47, 54, 62), (43, 55, 59), (45, 57, 64)]):
                 x = sum(sing([(m, 8)], 4.4, [(240, 160, 1), (700, 300, .12)], 0, m, .006) for m in c); put(at + i * 3.1, x * env(len(x), 1.4, 1.8), .035, 0, .6)
-    for who, _, a, _, x in s['said']: put(a, x, .95, {'james': .1, 'david': -.1}.get(who, 0) if s['scene'] == 2 else 0, .22 if s['pic'] and ('corridor' in s['pic'] or 'people' in s['pic']) else .06)
-ir = filt(rng.normal(0, 1, int(1.9 * SR)) * np.exp(-np.arange(int(1.9 * SR)) / SR * 3.4), hi=4200); ir /= np.sqrt((ir ** 2).sum()); r = fftconvolve(wet, ir)[:N]; d2 = int(.013 * SR); mix[:, 0] += r * .55; mix[d2:, 1] += r[:-d2] * .55
+    for who, _, a, _, x in s['said']: put(a, x, .95, {'james': .1, 'david': -.1}.get(who, 0) if s['scene'] == 2 else 0, .2 if ROOM == 'small' else .22 if s['pic'] and ('corridor' in s['pic'] or 'people' in s['pic']) else .06)
+if ROOM == 'small': L = int(.28 * SR); ir = filt(rng.normal(0, 1, L) * np.exp(-np.arange(L) / SR * 22), 250, 5200); ir[:int(.004 * SR)] = 0; ir /= np.sqrt((ir ** 2).sum()); r = fftconvolve(wet, ir)[:N] * 1.6
+else: ir = filt(rng.normal(0, 1, int(1.9 * SR)) * np.exp(-np.arange(int(1.9 * SR)) / SR * 3.4), hi=4200); ir /= np.sqrt((ir ** 2).sum()); r = fftconvolve(wet, ir)[:N]
+d2 = int(.013 * SR); mix[:, 0] += r * .55; mix[d2:, 1] += r[:-d2] * .55
 mix = mix[:int(END * SR)]; mix = np.tanh(mix * 1.1); mix *= .87 / np.abs(mix).max(); mix[-int(1.2 * SR):] *= np.linspace(1, 0, int(1.2 * SR))[:, None]; sf.write(work / 'sound.wav', mix, SR)
 if FILM:  # mouth shapes for every line, 30 a second
     src = (root / 'tools/voices.py').read_text(); ns = dict(np=np, re=re, SR=SR, FPS=30, k=k, film={'language': 'en-us'}); exec(src[src.index('OPEN = '):src.index('t = 0; lines = []')], ns)
-    out = [dict(id=s['id'], scene=s['scene'], t0=round(s['t0'], 3), t1=round(s['t1'], 3), fadeIn=s['fadeIn'], fadeOut=s['fadeOut'], lines=[dict(who=w, show=tx, a=round(a, 3), b=round(b, 3), mouth=ns['mouth'](x, tx)) for w, tx, a, b, x in s['said']]) for s in SHOTS]
+    out = [dict(id=s['id'], scene=s['scene'], t0=round(s['t0'], 3), t1=round(s['t1'], 3), fadeIn=s['fadeIn'], fadeOut=s['fadeOut'], laughs=s.get('laughs', []), lines=[dict(who=w, show=tx, a=round(a, 3), b=round(b, 3), mouth=ns['mouth'](x, tx)) for w, tx, a, b, x in s['said']]) for s in SHOTS]
     (ep / ('movie-timing.js' if LIST == 'shots' else LIST + '-timing.js')).write_text('window.SHOTS = ' + json.dumps(out, ensure_ascii=False) + ';\n'); print('film', round(END, 1), 's,', len(SHOTS), 'shots'); sys.exit()
 # ---- pictures: each speaking shot also needs the speaker's mouth half and fully open
 talks = {}
