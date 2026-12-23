@@ -3,3 +3,5 @@ node_modules/
 *.onnx
 voices.bin
 voices-*.bin
+__pycache__/
+*.parts/
